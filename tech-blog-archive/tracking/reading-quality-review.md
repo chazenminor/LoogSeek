@@ -19,3 +19,6 @@
 5. 仅有发布公告或关键原件缺失的条目，标为发布解读或局部精读，不强行写成原论文全文精读；证据卡可保留作速览，不能替代正文。
 
 [既有阅读工作流](../methodology/paper-reading-workflow.md) · [仓库速览](../quick-jump.md)
+
+## 已验收发布 | Verified Releases
+- [返工批次 01 | Revision Batch](reading-quality-batch-01.md)
