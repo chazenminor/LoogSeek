@@ -1,5 +1,7 @@
 # 核查台账 | Coverage Ledger
 
+[精读质量复核 | Deep Reading Quality Review](reading-quality-review.md)
+
 [档案首页](../README.md) · [本轮结案与统计](2026-12-13-lab-tracking-closeout.md)
 
 以下是覆盖记录，不计入 394 篇正式报告。

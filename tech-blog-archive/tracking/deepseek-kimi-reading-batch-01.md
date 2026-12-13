@@ -1,6 +1,6 @@
 # DeepSeek 与 Kimi：首批精读清单 | DeepSeek and Kimi Reading Queue
 
-这张表冻结 30 个公开原始研究单元，两家各 15 个。本批 30 篇均已按证据门槛核查；此清单不代表官博或两家公司全部历史。Moonshot AI 联合署名且由官方项目组托管的 TCSExam 放在 Kimi 方向，但不标作 Kimi 模型发布。
+这张表冻结 30 个公开原始研究单元，两家各 15 个。原发布的 30 篇以短证据卡为主，不应标为完整精读。原链接和稳定 ID 保留，现逐篇回到作者原文重写；进度见[精读质量复核 | Deep Reading Quality Review](reading-quality-review.md)。此清单不代表官博或两家公司全部历史。Moonshot AI 联合署名且由官方项目组托管的 TCSExam 放在 Kimi 方向，但不标作 Kimi 模型发布。
 
 | 队列 ID | 公司 / Lab | 原始论文或报告 / Primary source |
 |---|---|---|
