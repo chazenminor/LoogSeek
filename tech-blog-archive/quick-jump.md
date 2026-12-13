@@ -7,7 +7,8 @@
 | Anthropic | [全部报告 / All reports](lab-reports/anthropic/README.md) | [2026](lab-reports/anthropic/README.md#2026) · [2025](lab-reports/anthropic/README.md#2025) · [2024](lab-reports/anthropic/README.md#2024) |
 | OpenAI | [全部报告 / All reports](lab-reports/openai/README.md) | [2026](lab-reports/openai/README.md#2026) · [2025](lab-reports/openai/README.md#2025) · [2024](lab-reports/openai/README.md#2024) |
 | Google | [全部报告 / All reports](lab-reports/google/README.md) | [2026](lab-reports/google/README.md#2026) · [2025](lab-reports/google/README.md#2025) · [2024](lab-reports/google/README.md#2024) |
-
+| DeepSeek | [全部报告 / All reports · 15](lab-reports/deepseek/README.md) | [2026](lab-reports/deepseek/README.md#2026) · [2025](lab-reports/deepseek/README.md#2025) · [2024](lab-reports/deepseek/README.md#2024) |
+| Kimi / Moonshot AI | [全部报告 / All reports · 15](lab-reports/kimi/README.md) | [2026](lab-reports/kimi/README.md#2026) · [2025](lab-reports/kimi/README.md#2025) · [2024](lab-reports/kimi/README.md#2024) |
 
 ## 主要入口 | Main sections
 

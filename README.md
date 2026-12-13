@@ -8,4 +8,7 @@
 - [OpenAI · 92 篇](tech-blog-archive/lab-reports/openai/README.md)
 - [Google · 158 篇](tech-blog-archive/lab-reports/google/README.md)
 
+- [DeepSeek · 15 篇](tech-blog-archive/lab-reports/deepseek/README.md)
+- [Kimi / Moonshot AI · 15 篇](tech-blog-archive/lab-reports/kimi/README.md)
+
 [收录与核查台账 | Coverage Ledger](tech-blog-archive/tracking/README.md) · [本轮整理结案](tech-blog-archive/tracking/2026-12-13-lab-tracking-closeout.md) · [档案维护约定 | Archive Guide](tech-blog-archive/CONTRIBUTING.md)

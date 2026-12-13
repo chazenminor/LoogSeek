@@ -6,7 +6,7 @@
 
 | 读什么 | 去哪里 |
 |---|---|
-| 394 篇技术报告，按公司与日期浏览 | [Anthropic · 144](lab-reports/anthropic/README.md) · [OpenAI · 92](lab-reports/openai/README.md) · [Google · 158](lab-reports/google/README.md) |
+| 424 篇技术报告，按公司与日期浏览 | [Anthropic · 144](lab-reports/anthropic/README.md) · [OpenAI · 92](lab-reports/openai/README.md) · [Google · 158](lab-reports/google/README.md) · [DeepSeek · 15](lab-reports/deepseek/README.md) · [Kimi / Moonshot AI · 15](lab-reports/kimi/README.md) |
 | 来源覆盖、排除原因、批次与结案 | [核查台账 | Coverage Ledger](tracking/README.md) |
 | 如何读和记录证据 | [文献精读工具 | Close Reading](methodology/2026-11-23-close-reading-tool.md) · [档案维护约定 | Archive Guide](CONTRIBUTING.md) |
 | 与监测主线分开的专题资料 | [AutoResearch 与 RSI 实验循环](background/autoresearch-rsi-experimental-loop.md) |

@@ -33,6 +33,8 @@
 
 ## 跨公司 | Cross-company
 
+- [DeepSeek 与 Kimi 首批精读 | First Reading Batch](deepseek-kimi-reading-batch-01.md)
+
 - [LoogSeek 三家公司技术报告｜第 1 个 30 篇批次](2026-12-13-lab-tracking-batch-01.md)
 - [LoogSeek 三家公司技术报告｜第 2 个 30 篇批次](2026-12-13-lab-tracking-batch-02.md)
 - [LoogSeek 三家公司技术报告｜第 3 个 30 篇批次](2026-12-13-lab-tracking-batch-03.md)
