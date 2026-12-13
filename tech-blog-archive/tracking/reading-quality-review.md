@@ -22,3 +22,4 @@
 
 ## 已验收发布 | Verified Releases
 - [返工批次 01 | Revision Batch](reading-quality-batch-01.md)
+- [返工批次 02 | Revision Batch](reading-quality-batch-02.md)
