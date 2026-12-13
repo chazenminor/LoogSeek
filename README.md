@@ -1,3 +1,11 @@
 # LoogSeek
 
-[三家公司历史与近期技术博客整理结案](muse-knowledge/04-notes/2026-12-13-lab-tracking-closeout.md)
+跟踪科技公司的技术博客、研究发布与模型报告。整理稿标明原始来源、实际核查范围，以及哪些结论不能从现有证据推出。
+
+**[进入技术博客档案](tech-blog-archive/README.md)**
+
+- [Anthropic · 144 篇](tech-blog-archive/lab-reports/anthropic/README.md)
+- [OpenAI · 92 篇](tech-blog-archive/lab-reports/openai/README.md)
+- [Google · 158 篇](tech-blog-archive/lab-reports/google/README.md)
+
+[收录与核查台账](tech-blog-archive/tracking/README.md) · [本轮整理结案](tech-blog-archive/tracking/2026-12-13-lab-tracking-closeout.md) · [档案维护约定](tech-blog-archive/CONTRIBUTING.md)

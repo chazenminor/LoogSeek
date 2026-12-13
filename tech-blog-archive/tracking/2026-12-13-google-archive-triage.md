@@ -29,7 +29,7 @@
 
 ## 四篇逐篇精读
 
-- #74 · LR-466 · [eclektic-cross-lingual-transfer](../05-lab-reports/google/2025-04-02-eclektic-cross-lingual-transfer.md)
-- #75 · LR-467 · [curie-scientific-problem-solving](../05-lab-reports/google/2025-04-03-curie-scientific-problem-solving.md)
-- #77 · LR-468 · [geospatial-reasoning](../05-lab-reports/google/2025-04-08-geospatial-reasoning.md)
-- #82 · LR-469 · [instructpipe-visual-workflows](../05-lab-reports/google/2025-04-18-instructpipe-visual-workflows.md)
+- #74 · LR-466 · [eclektic-cross-lingual-transfer](../lab-reports/google/2025-04-02-eclektic-cross-lingual-transfer.md)
+- #75 · LR-467 · [curie-scientific-problem-solving](../lab-reports/google/2025-04-03-curie-scientific-problem-solving.md)
+- #77 · LR-468 · [geospatial-reasoning](../lab-reports/google/2025-04-08-geospatial-reasoning.md)
+- #82 · LR-469 · [instructpipe-visual-workflows](../lab-reports/google/2025-04-18-instructpipe-visual-workflows.md)

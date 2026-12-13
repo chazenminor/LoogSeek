@@ -8,9 +8,9 @@
 
 ## 本轮正式稿（3）
 
-- [#15 o1-mini](https://openai.com/index/openai-o1-mini-advancing-cost-efficient-reasoning/)：[阅读稿](../05-lab-reports/openai/2024-09-12-openai-o1-mini.md)：数学、知识问答与价格比较换了参照。
-- [#18 视觉微调](https://openai.com/index/introducing-vision-to-the-fine-tuning-api/)：[阅读稿](../05-lab-reports/openai/2024-10-01-vision-fine-tuning.md)：界面自动化和保险文档不是同一数据集。
-- [#31 o3-mini](https://openai.com/index/openai-o3-mini/)：[阅读稿](../05-lab-reports/openai/2025-01-31-openai-o3-mini.md)：检查点和计分方式会改变模型排序。
+- [#15 o1-mini](https://openai.com/index/openai-o1-mini-advancing-cost-efficient-reasoning/)：[阅读稿](../lab-reports/openai/2024-09-12-openai-o1-mini.md)：数学、知识问答与价格比较换了参照。
+- [#18 视觉微调](https://openai.com/index/introducing-vision-to-the-fine-tuning-api/)：[阅读稿](../lab-reports/openai/2024-10-01-vision-fine-tuning.md)：界面自动化和保险文档不是同一数据集。
+- [#31 o3-mini](https://openai.com/index/openai-o3-mini/)：[阅读稿](../lab-reports/openai/2025-01-31-openai-o3-mini.md)：检查点和计分方式会改变模型排序。
 
 ## 建议下一批独立阅读（5）
 

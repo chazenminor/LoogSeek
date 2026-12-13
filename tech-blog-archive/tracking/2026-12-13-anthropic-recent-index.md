@@ -7,8 +7,8 @@
 
 
 
-- LR-130 · [从 Python 迁到 Rust：当测试几乎全过，为什么只有约四分之一的线上输入相同？](../05-lab-reports/anthropic/2026-11-25-migrating-api-to-rust.md)
-- LR-131 · [编码代理让社会科学家多开了项目，半年后也交出了更多论文吗？](../05-lab-reports/anthropic/2026-12-07-social-science-coding-agent-rct.md)
+- LR-130 · [从 Python 迁到 Rust：当测试几乎全过，为什么只有约四分之一的线上输入相同？](../lab-reports/anthropic/2026-11-25-migrating-api-to-rust.md)
+- LR-131 · [编码代理让社会科学家多开了项目，半年后也交出了更多论文吗？](../lab-reports/anthropic/2026-12-07-social-science-coding-agent-rct.md)
 
 ## 附录：当前窗口的官方入口和去重记录（非精读）
 

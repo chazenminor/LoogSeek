@@ -8,11 +8,11 @@
 
 | 旧索引 | 本批稿件 | 最值得保留的核查 |
 |---|---|---|
-| #8 | [GPT-4o mini](../05-lab-reports/openai/2024-07-18-gpt-4o-mini.md) | 对照取多个来源的可用最高成绩，不能说实验条件完全相同。 |
-| #12 | [GPT-4o 微调](../05-lab-reports/openai/2024-08-20-gpt-4o-fine-tuning.md) | 19.27% 与 30.08% 属于 SWE-bench Full；43.8% 属于 Verified。 |
-| #17 | [Realtime API](../05-lab-reports/openai/2024-10-01-realtime-api.md) | 区分音频打断和任务意图更新。首发、追加音频接口和正式可用不是同一天。 |
-| #29 | [Operator](../05-lab-reports/openai/2025-01-23-operator.md) | 与旧稿 #39 共享三项基准成绩，不能重复算；附页补出 WebVoyager 移除 35 个失效任务、自动判分及跨期限制。 |
-| #75 | [GPT-5.1 开发者版](../05-lab-reports/openai/2025-11-13-gpt-5-1-for-developers.md) | 76.3% 是原 JSON 补丁环境下的高档结果，不能归于同文新发布的自由格式工具。 |
+| #8 | [GPT-4o mini](../lab-reports/openai/2024-07-18-gpt-4o-mini.md) | 对照取多个来源的可用最高成绩，不能说实验条件完全相同。 |
+| #12 | [GPT-4o 微调](../lab-reports/openai/2024-08-20-gpt-4o-fine-tuning.md) | 19.27% 与 30.08% 属于 SWE-bench Full；43.8% 属于 Verified。 |
+| #17 | [Realtime API](../lab-reports/openai/2024-10-01-realtime-api.md) | 区分音频打断和任务意图更新。首发、追加音频接口和正式可用不是同一天。 |
+| #29 | [Operator](../lab-reports/openai/2025-01-23-operator.md) | 与旧稿 #39 共享三项基准成绩，不能重复算；附页补出 WebVoyager 移除 35 个失效任务、自动判分及跨期限制。 |
+| #75 | [GPT-5.1 开发者版](../lab-reports/openai/2025-11-13-gpt-5-1-for-developers.md) | 76.3% 是原 JSON 补丁环境下的高档结果，不能归于同文新发布的自由格式工具。 |
 
 ## #82：找到转述出处，尚不能确认原文
 

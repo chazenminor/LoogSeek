@@ -3,8 +3,8 @@
 > ID：MK-20261213-NT-007 · 版本：v1.0 · 创建：2026-12-13 · 更新：2026-12-13
 > 状态：新窗口索引；清单不计为精读。
 
-- LR-277 · [How much water and electricity does AI use?（一次查询的水电账是怎么算出来的？）](../05-lab-reports/openai/2026-12-09-inference-water-and-energy-use.md)
-- LR-278 · [Introducing GPT‑6.3 Astra（多花一倍推理成本，能买到什么？）](../05-lab-reports/openai/2026-12-11-gpt-6-3-astra.md)
+- LR-277 · [How much water and electricity does AI use?（一次查询的水电账是怎么算出来的？）](../lab-reports/openai/2026-12-09-inference-water-and-energy-use.md)
+- LR-278 · [Introducing GPT‑6.3 Astra（多花一倍推理成本，能买到什么？）](../lab-reports/openai/2026-12-11-gpt-6-3-astra.md)
 
 > 基线：旧总索引截至 2026-11-23，124 条。以下不重排旧编号。核查于 2026-12-12 UTC；12 日当天尚可能有晚发或补录。
 >

@@ -1,5 +1,7 @@
 # muse-knowledge 文件编号与命名规则
 
+> 历史规范，保留原版路径示例与稳定 ID。现行目录见 [档案约定](../CONTRIBUTING.md)。
+
 > 版本：v1.1 · 制定日期：2026-11-23 · 更新：2026-11-23 · 适用范围：`chazenminor/LoogSeek` 仓库下的 `muse-knowledge/` 目录
 >
 > 变更记录（v1.0 → v1.1，2026-11-23）：新增 05 域 `05-lab-reports/`（域代码 LR），用于各大 lab 的技术报告逐份精读；登记 LR-001~LR-005（Anthropic 第一批）。
