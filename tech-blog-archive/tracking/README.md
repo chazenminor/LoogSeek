@@ -1,4 +1,4 @@
-# 核查台账
+# 核查台账 | Coverage Ledger
 
 [档案首页](../README.md) · [本轮结案与统计](2026-12-13-lab-tracking-closeout.md)
 
@@ -31,7 +31,7 @@
 - [Google 近期技术博客｜2026-11-24 至 12-12](2026-12-13-google-recent-final-audit.md)
 - [Google 技术博客追踪｜存量核对、下一批来源与近期选读](2026-12-13-google-source-queue.md)
 
-## 跨公司
+## 跨公司 | Cross-company
 
 - [LoogSeek 三家公司技术报告｜第 1 个 30 篇批次](2026-12-13-lab-tracking-batch-01.md)
 - [LoogSeek 三家公司技术报告｜第 2 个 30 篇批次](2026-12-13-lab-tracking-batch-02.md)
