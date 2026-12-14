@@ -25,3 +25,4 @@
 - [返工批次 02 | Revision Batch](reading-quality-batch-02.md)
 - [返工批次 03 | Revision Batch](reading-quality-batch-03.md)
 - [返工批次 04 | Revision Batch](reading-quality-batch-04.md)
+- [返工批次 05 | Revision Batch](reading-quality-batch-05.md)
