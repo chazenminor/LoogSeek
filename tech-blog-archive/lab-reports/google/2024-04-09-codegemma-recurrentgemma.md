@@ -1,371 +1,269 @@
 # CodeGemma 与 RecurrentGemma（Gemma 家族新增代码与循环变体）/ CodeGemma and RecurrentGemma
 
-> ID：MK-20261123-LR-405 · 版本：v2.3 · 创建：2026-11-23 · 更新：2026-11-23
-> 状态：草稿（深度精读，原始资料读于 2026-11-23）
-> 官方链接：公告 https://developers.googleblog.com/en/gemma-family-expands-with-models-tailored-for-developers-and-researchers ；RecurrentGemma 报告 PDF（2024-04-09）https://storage.googleapis.com/deepmind-media/gemma/recurrentgemma-report.pdf ；RecurrentGemma arXiv https://arxiv.org/abs/2404.07839 ；CodeGemma 报告 arXiv https://arxiv.org/abs/2406.11409
-> 相关：MK-20261123-EM-002（精读工具）
-> 一句话定性：一次发布里拼着两件不同的事：循环架构的效率主张有数据支撑、但对照并不干净；代码模型的实用价值真实、但谈不上突破。
+> ID: MK-20261123-LR-405 · 原始报道：2024-04-09 · 本次：逐篇精读返工
+> 来源：[Google 首发](https://developers.googleblog.com/en/gemma-family-expands-with-models-tailored-for-developers-and-researchers/) · [CodeGemma 技术报告 v2](https://arxiv.org/pdf/2406.11409v2) · [DeepMind 当日 RecurrentGemma 报告](https://storage.googleapis.com/deepmind-media/gemma/recurrentgemma-report.pdf) · [RecurrentGemma 技术报告 v2](https://arxiv.org/pdf/2404.07839v2) · [Griffin 论文](https://arxiv.org/pdf/2402.19427v1)
 
-> 方法说明：原始资料于 2026-11-23 通过 `browser.open` 以抓取页面文本形式阅读，未进行实时浏览器访问。公告全文通读一遍；RecurrentGemma 报告 PDF（2024-04-09 版）全文通读一遍，arXiv v2（2024-08-28）全文通读一遍，两版数字表逐项对照；CodeGemma 报告 arXiv HTML 全文通读一遍。三个来源的版本关系见正文：4 月 9 日发布当日只有 RecurrentGemma-2B，9B 是同年 8 月修订版才加入的；CodeGemma 技术报告 2024 年 6 月 17 日才提交 arXiv，比公告晚了两个多月。本文件不围绕 RSI（递归自我改进）或实验 harness（实验台架）展开；目的是前沿技术分享本身。
+## 1. 一次首发，两条互不替代的技术路线
 
----
+这次发布最值得读的地方，是 Google 对同一代小模型提出了两种不同的约束：**CodeGemma 问「给定一个代码缺口，怎样让模型学会用右侧和跨文件线索补回来？」；RecurrentGemma 问「生成下一个 token 时，有多少历史必须逐 token 保留和重新读取？」** 前者改变模型看到的样本、目标和后训练，不换首代 Gemma 的 Transformer；后者改变时间混合与解码缓存，从头预训练一个 Griffin 模型。首发没做两者的交叉对照。CodeGemma 的填充耗时、RecurrentGemma 的最大解码吞吐、Gemma 1.1 的对话偏好，不能放进同一张「谁更快、更强」的排行榜。
 
-## 一、背景与问题
+| 今天复盘时要分开的事件 | 一手来源里的对应内容 |
+|---|---|
+| 2024-04-09：Google 同文发布两个系列 | CodeGemma v1.0 是 2B PT、7B PT、7B IT 三个检查点；RecurrentGemma 当日论文是 2B PT、2B IT，吞吐图对 Gemma-2B。首发文一起谈 Gemma 1.1，官方版本日志另记其 04-05，不能和后来的 CodeGemma 1.1 混同。 |
+| 04-11：RecurrentGemma arXiv v1 | 仍只有 2B，PDF 页眉为 04-12。表 2 把基座 Gemma-2B 的平均从当日 PDF 的 44.9 改为 45.0，18 个任务显示值不变。 |
+| 05-03：CodeGemma v1.1 | 只新增 2B PT 和 7B IT 的 1.1 检查点；没有发布「7B PT 1.1」。 |
+| 06-11：RecurrentGemma 9B | Google 版本日志记载的 9B 模型发布日期，比技术报告 v2 早两个多月。不是 04-09 首发，也不是 08-28 才首次放权重。 |
+| 06-17 / 06-19：CodeGemma arXiv v1 / v2 | PDF 页眉 05-08，已覆盖 05-03 的检查点；arXiv 记 v2 为元数据更新，正文 pp.1–7 抽取对照没有表图数据变化。首发文的短链接今天跳到 arXiv，不能据此认定 6 月的 PDF 在首发日已存在。 |
+| 08-28：RecurrentGemma arXiv v2 | 页眉 08-29；增补 9B 的结构、自动评测、吞吐与安全结果。新版表 5 将旧版的 Gemma 1.1 2B IT 行换成 RecurrentGemma 9B IT；同日附近的架构解说是补充来源。仍不是 Gemma 2 9B。 |
 
-### 公告之前是什么局面
+来源：[Google 官方版本日志](https://gemma.ai/models/releases/) · [CodeGemma 提交记录](https://arxiv.org/abs/2406.11409) · [RecurrentGemma 提交记录](https://arxiv.org/abs/2404.07839) · [RecurrentGemma arXiv v1 原版](https://arxiv.org/pdf/2404.07839v1) · [八月 Griffin 架构解说](https://developers.googleblog.com/en/gemma-explained-recurrentgemma-architecture/)。
 
-2024 年 2 月，Google 发布了 Gemma，一个轻量级开放模型家族，用的是造 Gemini 的同一套研究与技术，有 2B 和 7B 两个尺寸。社区反响热烈，出现了不少微调变体、Kaggle 笔记本和工具集成。
+**阅读与证据口径。** 按 PaperMods 的 Understand → Audit → Cards 要求组织判断，但交付为完整精读，不以卡片替代论证。读了首发正文和两块原始图，CodeGemma v2 11 页（含 4 图、5 表、署名和参考文献），RecurrentGemma 当日版、arXiv v1、v2 分别 6、6、5 页（没有另列的实验附录）。Griffin 的 §2–6、附录 A、D–H 及源论文图表作为机制和反例的补充，不视为发行检查点的实测。下文的**作者报告**、**独立核算**（公开原始数据计数、分数和图元重建）、**读者推断**（机制或设计判断）分开标记。未运行任何模型、基准样本代码或内部测试。
 
-Gemma 有两个明显的缺口。第一，它是个通用模型，没有为写代码专门优化过：代码补全要的是低延迟、能往中间填代码，不是通用对话。第二，它的架构就是标准 Transformer，推理时要把键值缓存（KV cache，key-value cache）整个存在显存里，序列越长缓存越大，采样越慢，内存越吃紧。
+## 2. CodeGemma 理解篇：教一个从左往右生成的模型完成中间
 
-2024 年 4 月 9 日的公告一次补了这两个缺口，推出了 Gemma 家族的第一批变体：面向开发者的 CodeGemma（代码补全、生成与对话）和面向研究者的 RecurrentGemma（一个非 Transformer 的高效架构）。同一天还发布了 Gemma 1.1，对原有两个模型做了性能改进和问题修复，并放宽了使用条款。
+### 2.1 缺口不是续写的尾巴：为什么要动训练分布
 
-所以这篇东西要回答的其实是两个不同的问题。代码模型的问题是：一个开放的轻量模型能不能在补全速度和代码质量上同时做到够用？循环架构的问题是：不用全局注意力，模型能不能在性能不掉的前提下，把推理的内存和吞吐问题解决掉？
+普通代码续写把已知左文送给模型，预测接下来的 token。在 IDE 中，缺口右侧常有返回语句、变量用法、类型约束或等着实现的断言；看见它们会改变哪一种中间实现才合理。填空目标 FIM（Fill-in-the-Middle）把旧文本分成前缀 P、中段 M、后缀 S，让 M 在序列上最后出现，同一个因果语言模型就能学以 P 和 S 为条件生成 M。报告给出 P–S–M 和 S–P–M 两种排列；二者都改变训练样本的顺序，**不要求模型内部改成双向注意力**。图 2 是多文件 PSM 格式的 HumanEval 示例，图 4 给最小推理格式；前缀、后缀、中段标记加文件分隔符定义了边界。文件路径可选，作者建议保留；终止位置和换行属于评测协议，不只是界面格式。发布方模型卡补充两种排列约 50:50，还提到将右侧切口放在较自然的语法位置，但没有公开切分算法或比较切分法的消融。来源：[CodeGemma 图 1–2、表 1、图 4](https://arxiv.org/pdf/2406.11409v2#page=2) · [Google CodeGemma 模型卡](https://huggingface.co/google/codegemma-7b#training-data-processing) · [Bavarian 等 FIM 原论文](https://arxiv.org/abs/2207.14255) · [InCoder 原论文](https://arxiv.org/abs/2204.05999)。
 
-### 这是一批什么样的文档
+**作者报告的谱系。** 从已有的 Gemma 2B/7B PT 继续训练，沿用首代 Gemma 的解码器和约 8K token 上下文。v1.0 专门化阶段报告约 500B 额外 tokens（指继续预训练，7B IT 继承 7B PT，不另加一轮 500B）；2B PT v1.1 的报告值是 1T，不将二者相加，也不称为整套 Gemma 基础训练用量。Gemma 基座报告另列 2B 3T、7B 6T。报告的「2B 用 100% 代码，7B 用 80% 代码/20% 自然语言」讲的是**语料混合**；「大多数 PT FIM 率 80%，2B v1.1 为 90%」讲的是**对样本施加的目标变换**。图 1 的「100% Code Infilling」「80% Code Infilling」是谱系节点的简写，不能读成 2B 的每一个训练目标都一定是填空，或把 7B 的两个 80% 当成同一个百分比。没有足够信息算具体 FIM token 总数。来源：[CodeGemma §2 与图 1](https://arxiv.org/pdf/2406.11409v2#page=1) · [首代 Gemma v4，表 1–2、预训练节](https://arxiv.org/pdf/2403.08295v4#page=3) · [首发合作方核对 8K 上下文](https://huggingface.co/blog/codegemma#introducing-codegemma)。
 
-这次发布由三份文档组成，日期和版本各不相同，读的时候必须分开。
+### 2.2 训练上下文有多像一个仓库，决定模型有哪些可用线索
 
-第一份是公告本身：Google Developers Blog（Google 开发者博客）2024 年 4 月 9 日的文章，标题是 Gemma Family Expands with Models Tailored for Developers and Researchers（Gemma 家族新增为开发者与研究者量身定制的模型）。页面署名作者是 Jane Fine，高级产品经理。这是一则产品公告，不是同行评审论文，没有方法一节，也没有参考文献。
+报告把同一仓库内更相关的文件靠近打包。第一条启发式从文件开头的 imports 提取依赖，再做仓库路径后缀匹配；为排序先以边的重要性启发式拆环，之后用图中距离和拓扑约束安排文件，平局用字典序。未被图覆盖的文件走词法后备策略，把测试尽量放近对应实现。这个设计在固定上下文长下提升**输入中存在相关信息**的机会，并没有在推理中引入仓库搜索器，也没有保证依赖递归可见。动态导入、生成文件、非标准路径、超长项目和多语言依赖都可能漏掉。报告 §4.1.2 描述内部跨文件遮盖并复跑测试、以及实时编辑环境中的比较；未公布这些实验的样本数、选择流程、命中或采用率、配对时间分布、可回放题目或独立对照。近期开放仓库与训练可能重叠是作者改用内部集的理由，不是内部集已被证明无泄漏的证据。DeepSeek 原报告有拆掉仓库级预训练的对照，但不能借作 CodeGemma 自己的多文件打包效应。来源：[CodeGemma 多文件打包、真实环境评价](https://arxiv.org/pdf/2406.11409v2#page=2) · [DeepSeek-Coder §4.3](https://arxiv.org/html/2401.14196v2#S4.SS3)。
 
-第二份是 RecurrentGemma 技术报告，标题是 RecurrentGemma: Moving Past Transformers for Efficient Open Language Models（RecurrentGemma：超越 Transformer 的高效开放语言模型）。作者署名为 Griffin 团队、RLHF 团队和 Gemma 团队，隶属 Google DeepMind。DeepMind 官方 PDF 标注的日期是 2024-04-09，对应 arXiv v1（2024 年 4 月 11 日提交）。这一版只有 2B 一个尺寸。arXiv v2 修订于 2024 年 8 月 28 日，增加了 9B 尺寸和相应的一整套数字。本文件以 v1 为 4 月 9 日发布当日的内容，9B 的数字明确标为 v2 新增，不把它们当作 4 月 9 日的发布内容。
+7B IT 是再做代码 SFT（监督微调）和 RLHF（人类反馈强化学习）。数学部分用 MATH、GSM8K、MathQA 加程序构造的代数题；代码部分借 OSS-Instruct 思路生成自包含问答，由模型再筛正确性与有用性，用于 SFT/RLHF 数据。v1.1 同时更改 Gemma 1.1 路线的强化学习算法及合成数据办法。作者说这些数学训练实验提升代码生成，但没有发表「去掉数学数据」「只换 RLHF」「只换合成数据」的同预算对照。方法节出现训练用 MATH、GSM8K 的名称，结果节也用同名基准：熟悉题型和测试题泄漏是不同问题，论文没有足够分割、去污染和逐题记录让读者核验两者的界线，不宜自行认定污染，也不宜将过滤声明当成已有证明。来源：[CodeGemma §3、表 5](https://arxiv.org/pdf/2406.11409v2#page=3)。
 
-第三份是 CodeGemma 技术报告，标题是 CodeGemma: Open Code Models Based on Gemma（CodeGemma：基于 Gemma 的开放代码模型）。作者署名为 CodeGemma 团队，隶属 Google LLC。报告的 v1.0 模型于 2024 年 4 月 9 日发布，v1.1 于同年 5 月 3 日发布，但报告本身 2024 年 6 月 17 日才提交 arXiv（v2 为 6 月 19 日）。也就是说，公告发布当天，CodeGemma 其实还没有技术报告可读，它的数字依据只是公告里的一张配图。
+## 3. CodeGemma 证据篇：补洞、写整段、解释代码要各自验收
 
-分析者是子代理深度精读，分析日期是 2026-11-23。每份原文通读一遍，数字表对照两个版本核对过。第三遍（虚拟重实现）做不了，因为没有可重实现的方法，也没有公开训练代码之外的完整复现路径。
+### 3.1 首发图与技术报告表 2：两个轴、两种题集、同一个时间单位
 
----
+[Google 首发 FIM 图](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image3.original_WM9Avc6.jpg) 有 10 个模型行：逐格和 [CodeGemma v2 表 2](https://arxiv.org/pdf/2406.11409v2#page=7) 比，38 个有值单元一一相同，Code Llama 的两个时间均为空。后表加了 CodeGemma 2B 1.1、7B-IT 1.1、CodeQwen 1.5；这三行不属于首发图。表的 **Time (s) 是跑完整个题集的总秒数**，不是毫秒，也不是单条 IDE 的首 token 延迟。报告给定 Transformers 实现、GCE g2-standard-4、bfloat16、batch=1，并以对每个任务取 128-token 续段作为计时条件。单行计时分母 1,033，连续跨行区段 5,815；不同任务集的秒数不能直接相除当跨任务时延。分词器、终止、执行栈和渲染延迟会改变真实体验，原表没有端到端 IDE P95 数据。
 
-## 二、方法与设计
+| 检查点 | 单行：报告性能｜总秒 | 多行：报告性能｜总秒 | 每题秒，单／多（总秒除题数） |
+|---|---:|---:|---:|
+| CodeGemma 2B PT v1.0 | 78.41%｜543 | 51.44%｜8,479 | 0.526／1.458 |
+| CodeGemma 2B PT v1.1 | 79.28%｜771 | 50.99%｜9,372 | 0.746／1.612 |
+| DeepSeek Coder（2B 档，PT 行） | 79.96%｜990 | 50.95%｜13,138 | 0.958／2.259 |
+| DeepSeek Coder Instruct（2B 档） | 81.41%｜5,632 | 37.35%｜31,505 | 5.452／5.418 |
+| StarCoder2（2B 档，表内分组） | 77.44%｜3,665 | 47.65%｜20,629 | 3.548／3.548 |
+| CodeGemma 7B PT v1.0 | 76.09%｜1,505 | 58.44%｜22,896 | 1.457／3.937 |
+| CodeGemma 7B IT v1.0 | 68.25%｜8,330 | 20.05%｜49,438 | 8.064／8.502 |
+| CodeGemma 7B IT v1.1 | 77.44%｜7,579 | 23.66%｜46,888 | 7.337／8.063 |
+| DeepSeek Coder（7B 档，PT 行） | 85.87%｜1,559 | 63.20%｜22,387 | 1.509／3.850 |
+| DeepSeek Coder Instruct（7B 档） | 86.45%｜9,500 | 58.01%｜53,498 | 9.197／9.200 |
+| StarCoder2（7B 档） | 81.03%｜8,080 | 53.21%｜45,459 | 7.822／7.818 |
+| CodeQwen 1.5（仅后表） | 32.72%｜7,046 | 13.33%｜41,345 | 6.821／7.110 |
+| Code Llama（外引） | 74.10%｜— | 48.20%｜— | — |
 
-先说清楚这批文档的性质。它是一次产品发布加两份技术报告，不是同行评审论文，也不是一项实验。按论文意义上的实验设计，它没有假设检验，没有随机化，没有预注册。下面按每份文档本来面目来评估它。
+表内保留作者分组名，「2B 档」不保证每个外部检查点恰有 2B 参数。Code Llama 两个性能值可追到 [Meta 报告表 14](https://arxiv.org/html/2308.12950#A5)：7B、长上下文微调后的 PSM、贪心解码，原表只到一位小数；不列同机耗时，不能视作 CodeGemma 组的同机复跑。
 
-### CodeGemma 是怎么做的
+**独立核算。** CodeGemma 2B v1.0 对表中小档位 DeepSeek PT，跑单行／多行分别少花 45.15%／35.46% 时间（同任务工作量对应 1.82×／1.55×），但单行性能低 1.55 个百分点，多行高 0.49 点。7B PT 对 7B 档 DeepSeek PT，单行少花 3.46%、性能低 9.78 点；多行反而多花 2.27%、性能低 4.76 点。因此「近两倍」只适合带上小档位与计时条件，推不及整个系列。把同一形态匹配到新旧版，2B v1.1 单行 +0.87 点、总时间 +41.99%；多行 −0.45 点、总时间 +10.53%。所以在此多行测试中 v1.0 同时更快且分数更高；v1.1 的价值还要看独立的整函数生成。7B PT→IT v1.0 多行 58.44→20.05（−38.39 点），IT v1.1 恢复到 23.66，仍低 34.78 点；同一个分支的另一任务却进步。这个现象与指令训练改变输出分布相容，但没有 SFT-only／RLHF-only 和相同终止行为的实验，不足以给 RLHF 定责。
 
-CodeGemma 没有改架构。它直接拿 Gemma 的预训练模型继续训练，用的是同一套 Gemma 架构。v1.0 的三个模型都在 5000 亿 token 的数据上继续训练，数据以英文网页、数学和代码为主。2B 的 v1.1 训了 1 万亿 token。2B 模型训的是 100% 代码，7B 模型是 80% 代码加 20% 自然语言。代码语料来自公开代码库，做了去重和过滤，滤掉了评测代码的污染和部分个人敏感数据。
+### 3.2 公布的分母背后：这两个 FIM 题集并不独立
 
-预训练模型用中间填充（FIM，fill-in-the-middle）任务训练：给一段代码的前缀和后缀，让模型填中间。填充率在多数模型里是 80%，2B v1.1 是 90%。模型同时支持两种排列：前缀–后缀–中间（PSM，prefix-suffix-middle）和后缀–前缀–中间（SPM，suffix-prefix-middle）。格式用四个控制 token 区分：`<|fim_prefix|>`、`<|fim_suffix|>`、`<|fim_middle|>` 和文件分隔符 `<|file_separator|>`。
+**独立核算（静态原始数据，无运行模型）。** 我读取 [OpenAI 单行 gzip](https://raw.githubusercontent.com/openai/human-eval-infilling/master/data/HumanEval-SingleLineInfilling.jsonl.gz)、[OpenAI 多行 gzip](https://raw.githubusercontent.com/openai/human-eval-infilling/master/data/HumanEval-MultiLineInfilling.jsonl.gz)，分别数出 1,033 和 5,815 个唯一 task_id。按母题 ID 分组，两套都是 [公开 HumanEval 的 164 个 Python 母题](https://github.com/openai/human-eval/blob/master/data/HumanEval.jsonl.gz)。逐项匹配前后文、参考答案、入口和测试字段，**多行题集里 1,033 个单行跨度与单行题集同 ID 位置逐字段相同；真正额外的长度 ≥2 的区间有 4,782 个**。若某母题有 n 个候选行，连续区间数为 n(n+1)/2，1 行包括在内。母题 81 有 29 行，对单行表贡献 29/1,033（2.81%），对多行表贡献 435/5,815（7.48%），远比平均的 1/164 重。两套聚合既有样本重叠，同母题变体的误差也相关，不宜把 6,848 当成独立题数来算差异显著性。报告表 2 用该命名和相同题数；没有逐条模型输出可以确认作者是否改过题。来源：[OpenAI 数据定位和基准说明](https://github.com/openai/human-eval-infilling/blob/master/human_eval_infilling/data.py#L7-L15) · [CodeGemma 表 2](https://arxiv.org/pdf/2406.11409v2#page=7)。
 
-报告还做了一个针对真实仓库场景的处理：多文件打包（multi-file packing）。很多代码任务要看整个仓库，不只一个文件。作者用两种启发式方法把相关的源文件拼进同一条训练样本：一种按依赖图打包，从文件顶部的 import 提取依赖、算最短路径、拓扑排序；另一种按单元测试做词法打包，把测试文件挨着它的实现文件放。
+**独立核算（兼容性，非原始模型通过数）。** 除外引的 Code Llama 外，表 2 余下 24/24 个性能单元都能由各集合分母上的整数通过数四舍五入得到。例如 CodeGemma 2B v1.0 是 810/1,033 和 2,991/5,815，v1.1 是 819/1,033 和 2,965/5,815；7B PT 多行可对应 3,398/5,815，IT v1.0 对应 1,166/5,815，IT v1.1 对应 1,376/5,815。与每题一个等权二元结果相容，不证明生成温度、停止规则、每题的候选数或两版各在哪些题上翻转。也不能用「多行总通过数 − 单行总通过数」倒推出多行新增区间上的通过数：单行跨度虽相同，两套运行未公开逐题一致性。
 
-指令微调（instruction tuning）只做了 7B 模型。训练数据是 Gemma 微调数据的底子，加上开源数学数据集和合成代码指令数据。数学部分用了 MATH、GSM8K、MathQA 和程序生成的代数题，目的是补逻辑推理，因为推理能力对代码生成有帮助。代码指令数据按 OSS-Instruct 的做法合成问答对，再用一个语言模型筛掉没用或错误的问答。7B 指令版的 v1.1 与 v1.0 的区别，在于强化学习算法换成了基于 Gemma 1.1 的版本，以及合成数据的生成细节不同。
+### 3.3 整函数生成与多语言：把同名 benchmark 里的分母拆开
 
-评估分四块：代码补全（HumanEval Infilling 的单行与多行指标）、代码生成（HumanEval、MBPP、跨语言的 BabelCode）、自然语言与数学推理（问答、常识、GSM8K、MATH），以及实用层面的部署建议。补全速度的测量条件写得很具体：用 Hugging Face Transformers 实现，在 g2-standard-4 的 GCE 实例上，bfloat16 精度，batch size 为 1，给每个 HumanEval Infilling 任务生成 128 个 token 的续写，单行任务 1033 个，多行任务 5815 个，时间是全部任务的总耗时。
+[CodeGemma 表 3](https://arxiv.org/pdf/2406.11409v2#page=4) 报告的是 Python 生成，不是上面的 FIM。7 行的 HumanEval 主表和 MBPP 主表如下：
 
-### RecurrentGemma 是怎么做的
+| 模型 | HumanEval | MBPP |
+|---|---:|---:|
+| Gemma 2B PT | 22.0% | 29.2% |
+| CodeGemma 2B PT | 31.1% | 43.6% |
+| CodeGemma 2B PT 1.1 | 37.8% | 49.2% |
+| Gemma 7B PT | 32.3% | 44.4% |
+| CodeGemma 7B PT | 44.5% | 56.2% |
+| CodeGemma 7B IT | 56.1% | 54.2% |
+| CodeGemma 7B IT 1.1 | 60.4% | 55.2% |
 
-RecurrentGemma 的核心是 Griffin 架构（Griffin architecture），来自 De 等人 2024 年的论文。Griffin 不要全局注意力，改用两样东西的混合：线性循环（linear recurrences，具体是 RG-LRU，一种门控线性循环单元）处理长距离依赖，局部注意力（local attention）处理短距离的精细模式。局部注意力窗口是 2048 个 token。报告对 Griffin 只做了一处改动：输入嵌入乘上一个等于模型宽度平方根的常数；输入和输出嵌入是 tied 的，但输出那头不乘这个因子。
+同规模 PT 的方向一致：2B 相对基座 +9.1/+14.4 点，7B +12.2/+11.8 点。7B PT→IT v1.0，HumanEval +11.6 点，而 MBPP −2.0 点，IT 1.1 的 MBPP 仍比 7B PT 低 1.0 点（按论文）。原始 HumanEval 164 条，我计数为 164 个唯一问题；7 个百分比在等权每题二元假设下恰可对应 36、51、62、53、73、92、99 个通过。MBPP 官方 [Austin 等论文 §2.1](https://arxiv.org/abs/2108.07732) 与 [原始记录](https://raw.githubusercontent.com/google-research/google-research/master/mbpp/mbpp.jsonl) 都是 974 个母题，官方原实验保留 500 道作为 test；7 个 CodeGemma 表值都与 N=500 的整数结果相容。两处重算都是兼容性检查，**未拿到这个表的实际采样、停止规则、逐题通过数和明列的评测配置**；不能把基座报告里的 3-shot 默认继承给所有 CodeGemma 行。特别是 **7B IT 1.1 的 MBPP，论文 55.2%，发布方的 [7B IT 1.1 卡](https://huggingface.co/google/codegemma-1.1-7b-it#coding-benchmarks) 与 [2B 1.1 卡](https://huggingface.co/google/codegemma-1.1-2b#coding-benchmarks) 均是 55.6%**。两者不能用同一显示精度的四舍五入互相推出；缺逐题记录，不合并，也不把后来的卡倒填到论文表。
 
-两个尺寸的超参是：2B 版总参数 2.7B（非嵌入 2.0B、嵌入 0.7B），宽度 2560，循环宽度 2560，MLP 扩展因子 3，深度 26 层，注意力头 10 个；9B 版总参数 8.58B（非嵌入 7.53B、嵌入 1.05B），宽度 4096，深度 38 层，注意力头 16 个。词表都是 256k，用的是 Gemma 同款 SentencePiece 分词器。词表这么大，嵌入层占了总参数里相当大的一块。
+[表 4、BabelCode](https://arxiv.org/pdf/2406.11409v2#page=7) 是翻译后再用语言对应测试校验，下面保留八行而不是七行。每格为 BC-HumanEval／BC-MBPP，两边都是百分数，各自用于同表对照：
 
-训练用 8192 个 token 的序列，两个尺寸都训了 2T token。数据与 Gemma 相同，主要是英文网页、数学和代码，滤掉了不安全言论、个人敏感数据和全部评测集。和 Gemma 一样，先在通用混合数据上训，再在一份更小、更高质量的数据上继续训。训练细节里提到的两点是：循环层（RG-LRU）的参数不加权重衰减（weight decay）；对平方根运算反向传播时，导数裁剪到最大值 1000，以保证稳定。
+| 语言（报告用名） | 2B PT | 2B PT 1.1 | 7B PT | 7B IT | 7B IT 1.1 |
+|---|---:|---:|---:|---:|---:|
+| C/C++ | 24.2/47.1 | 19.9/38.9 | 32.9/53.8 | 42.2/56.7 | 46.6/63.5 |
+| C# | 10.6/28.7 | 26.1/45.3 | 22.4/32.5 | 26.7/41.2 | 54.7/62.0 |
+| Go | 20.5/45.6 | 18.0/38.9 | 21.7/43.3 | 28.6/46.2 | 34.2/53.2 |
+| Java | 29.2/41.8 | 29.8/49.7 | 41.0/50.3 | 48.4/57.3 | 50.3/62.9 |
+| JavaScript | 21.7/45.3 | 28.0/45.0 | 39.8/58.2 | 46.0/61.4 | 48.4/61.4 |
+| Kotlin | 28.0/46.8 | 32.3/49.7 | 39.8/54.7 | 51.6/59.9 | 47.8/62.6 |
+| Python | 21.7/38.6 | 36.6/52.9 | 42.2/59.1 | 48.4/62.0 | 54.0/60.2 |
+| Rust | 26.7/45.3 | 24.2/47.4 | 34.1/52.9 | 36.0/53.5 | 37.3/52.3 |
 
-指令微调沿用 Gemma 的做法，包括一种新的 RLHF（基于人类反馈的强化学习）算法，对话格式用 `<start_of_turn>` 和 `<end_of_turn>` 控制 token 区分用户和模型回合。
+**独立核算。** 原作者发布的 [BabelCode HE 记录](https://raw.githubusercontent.com/google-research/babelcode/main/data/hf_datasets/human_eval.jsonl) 有 2,576＝16×161 行；八种入表语言各 161 个题 ID，40 格中 39 格兼容「每题一个二元结果、等权、四舍五入到一位」，例外是 7B PT Rust 34.1：54/161≈33.54%，55/161≈34.16%，均不能四舍五入为 34.1%。原始 HumanEval 的 164 只兼容 7/40 格。[BabelCode MBPP 记录](https://raw.githubusercontent.com/google-research/babelcode/main/data/hf_datasets/mbpp.jsonl) 有 13,673 行，855 个题 ID；15 种语言各 855 条、R 848 条（R 未进表），这里 40 格均兼容 N=855，但也全部兼容 N=342。静态计数定位了候选分母，未确认作者实际采用的任务切片。尤其不能把 BC-Python 的 54.0 与主表 60.4 当成同一题集上的降分，也不能借原 [BabelCode §4.4–4.5](https://arxiv.org/html/2302.01973#S4.SS4) 的 pass@k 配置填 CodeGemma 表的空白。
 
-评估分四块：18 项学术基准；人类评估，拿指令微调版去对 Mistral 7B v0.2 Instruct 打分，指令遵循约 1000 条提示，安全约 400 条提示；推理速度基准；安全学术基准。人类评估报告了胜、平、负的拆分和 95% 置信区间，平局均分后算胜率。
+**读者重算八语言等权平均：** 2B PT→PT 1.1，BC-HumanEval 22.83→26.86、BC-MBPP 42.40→45.98；分数整体更好但 C/C++ 两个基准均退步，Go 两个也退步。7B IT→IT 1.1，BC-HumanEval 40.99→46.66、BC-MBPP 54.78→59.76；最大的单格变化包括 C# BC-HumanEval +28.0 点，反例有 Kotlin BC-HumanEval −3.8、Python BC-MBPP −1.8、Rust BC-MBPP −1.2。语言共享题目且编译和测试版本不同，此均值只是按表的一种读法，不等同于真实代码任务权重或独立样本数。
 
-速度基准的测量条件也写得很具体。2B 在单块 TPUv5e 上测，9B 在单块 TPUv4 上测，用的是 Flax 实现加一个专用的 Pallas 核，在 TPU 上跑线性循环。采样吞吐的定义是：从 2k token 的提示出发，采样不同长度的序列，每秒能采多少 token，不计提示处理时间和把 token 编号转回文本的时间。作者自己也提醒，用 PyTorch 实现或在 GPU 上跑，吞吐会低一些。对照的 Gemma 推理用的是作者改过的 Gemma Flax 实现，而且作者说还特意做了进一步优化。
+### 3.4 图 3 和表 5：语言能力保留到什么程度？
 
-### 统计、算力与可得性
+[图 3](https://arxiv.org/pdf/2406.11409v2#page=5) 用九个自然语言、问答、数学任务比较 Gemma IT 和三个 7B CodeGemma。图中没有外部 Mistral 和 Llama-2 柱。为避免肉眼估读，我按 36 根向量柱上下坐标、以纵轴 0–80 刻度定标，并以 PDF 图例色块逐列映射；下表为**按图的标签读值**（约 0.1 点，不是已斟酌修正的基准结果）：
 
-统计方面，两份报告都没有报告种子、运行次数和误差棒，只有人类评估给了 95% 置信区间。学术基准的数字都是单次运行的结果，没有不确定性。
+| 按原图例 | Gemma IT | CodeGemma PT | CodeGemma IT | CodeGemma IT 1.1 |
+|---|---:|---:|---:|---:|
+| BoolQ | 83.2 | 74.1 | 82.1 | 83.1 |
+| PIQA | 81.2 | 77.6 | 76.3 | 75.6 |
+| TriviaQA | 81.2 | 76.1 | 72.0 | 72.5 |
+| ARC-C | 72.3 | 64.2 | 60.5 | 61.2 |
+| HellaSwag | 64.3 | 60.0 | 56.1 | 58.3 |
+| MMLU | 63.4 | 51.5 | 45.7 | 46.4 |
+| WinoGrande | 53.2 | 75.6 | 49.5 | 50.8 |
+| GSM8K | 46.4 | 44.2 | 41.2 | 47.3 |
+| MATH | 24.3 | 19.9 | 20.9 | 22.3 |
 
-训练算力方面，两份报告都没有报告硬件数量、训练时长和 FLOPs。CodeGemma 的模型卡提到训练用的是 TPUv5e，但那是模型卡里的信息，不是技术报告正文。优化器、学习率、batch size 这些超参，两份报告正文里都没有给出。CodeGemma 报告没有写上下文长度。
+**独立核算，存在源图歧义。** 三个 CodeGemma 组末两柱和表 5 的六个数字吻合。图中标作 Gemma IT 的九个值，按现在的图例仅 4/9 直接对得上首代 [Gemma v4 表 6 的 Gemma 7B PT](https://arxiv.org/pdf/2403.08295v4#page=6) 同名任务；但这九个数作为多重集合和那九个 PT 值**完全相同**。例如图例 ARC-C 处的 72.3 正是基座表的 WinoGrande，图例 WinoGrande 处的 53.2 正是基座表的 ARC-C；将第三到第七根依次视作 HellaSwag、WinoGrande、MMLU、TriviaQA、ARC-C 后九个数全部对上。图注明写 IT；无绘图源数据或作者勘误，不能擅自给每组重标，也不能据此把图的 Gemma 基线认成已证的 IT 配置。九柱等权均值（只核对柱，不依赖这五个标签）约 63.28、60.36、56.03、57.50；相对表现和细分绝对值比用图推断某一具体语言能力的保留可靠。
 
-可复现性方面，RecurrentGemma 发布了 JAX 代码（包括 TPU 用的 Pallas 核）和一个 PyTorch 参考实现，仓库在 GitHub 上；CodeGemma 的权重和模型卡发布在 Kaggle、Hugging Face 和 Vertex AI Model Garden。训练数据本身没有发布，只有"与 Gemma 相同""公开代码库"这类描述。
+报告声称胜过 Mistral 7B 7.2%、Llama-2 13B 19.1%，指向首代 Gemma 论文，但图中没有这两列，也没给该聚合的任务权重或分母。从该引用的 18 项宏均值复算 Gemma 7B **PT** 是 56.9 对 54.5、52.4，分别 +2.4/+4.5 个百分点（约 +4.4%/+8.6% 相对），不是所引的 CodeGemma 双模型数字；该表也没有 CodeGemma。结论不是原声称已被反驳，而是公开材料不能按可识别口径重算，不能沿用为跨模型定量结论。
 
-按 NeurIPS / Pineau 检查表，下面这些项在两份报告里都是"未报告"：种子、运行次数、误差棒、训练算力、学习率等超参、解码设置、评估框架版本。CodeGemma 报告没有单独的局限一节；RecurrentGemma 报告也没有单独的局限一节，局限只在责任部署一段里提了一句。
+[表 5](https://arxiv.org/pdf/2406.11409v2#page=4) 三个 7B CodeGemma 行的 GSM8K/MATH 是 44.2/19.9、41.2/20.9、47.3/22.3。外引三行仅适合附条件阅读：
 
----
+- DeepSeek Coder 43.2/19.2 对应 [DeepSeek-Coder-Base 6.7B 表 8](https://arxiv.org/html/2401.14196v2#S4.SS4)，**程序辅助**数学推理，同源 v1.5 是 62.4/24.7、旧 6.7B IT 是 62.8/28.6，在 DeepSeek 自己的配置下。不能用后两行换进 CodeGemma 的同口径排行榜，但它们足以说明引文只覆盖特定检查点。
+- StarCoder2-7B 的 40.4 来自 [其表 14](https://arxiv.org/html/2402.19173#S7.SS3) 的 8-shot PAL；同表重跑 DeepSeek 6.7B 为 41.9 而非外引的 43.2。**同名任务、同名基线、不同 harness 会有 1.3 点差异**。Code Llama 7B 13.0 则可追到 [Meta 附录 D 表 12](https://arxiv.org/html/2308.12950#A4) 的 13.040 取整；后两者的 MATH 栏为空，不能按 0 处理。
+- 以上对照不证明 CodeGemma 本身采用 PAL。报告没写足解码、样例和程序执行的同配配置，最扎实的是本论文内的版本对照（IT 1.0→1.1，GSM8K +6.1 点、MATH +1.4 点），并保留 7B PT→IT 在两数学任务方向不同的反例。
 
-## 三、主要发现
+## 4. RecurrentGemma 理解篇：让历史的访问方式改变，而不仅是把缓存压小
 
-### 公告说了什么
+### 4.1 两种记忆，有不同的可查询能力
 
-公告把 CodeGemma 定位成开发者的代码助手，有三个变体：7B 预训练版，专做代码补全和生成；7B 指令微调版，做代码对话和指令遵循；2B 预训练版，做本地快速补全。公告说它训在 5000 亿 token 的英文网页、数学和代码数据上，能补全行、函数甚至整块代码，支持 Python、JavaScript、Java 等主流语言。
+首代 Gemma 是 decoder-only Transformer。解码每一步都保留过去位置的 K、V，便于按当前 query 寻址，存储与长度成正比；多查询注意力（MQA）把多个 query 头共用为一组 K/V，只降低这个增长的常数。Griffin 改成两条路径：**RG-LRU 把更久历史变成一个状态向量；局部 MQA 继续保留最近窗口的逐位置 K/V**。前者不保证能从旧状态里精确找回某一个 token，后者没有给每一层看到全部历史的权利，却能精确比对眼前一段上下文。每个残差块还有 RMSNorm 与带门的 GeLU MLP，计算不是纯 RNN；Hawk 才是同一 Griffin 论文里的纯循环路径对照。来源：[Griffin §2–3、图 2](https://arxiv.org/pdf/2402.19427v1#page=3) · [RecurrentGemma v2 表 1](https://arxiv.org/pdf/2404.07839v2#page=1)。
 
-公告把 RecurrentGemma 定位成研究者的效率模型。它用循环神经网络加局部注意力，换来三点好处：内存占用更低，能在单 GPU 或 CPU 这类内存有限的设备上生成更长的样本；吞吐更高，因为内存省下来了，可以用更大的 batch，一次生成更多 token，尤其在生成长序列时；研究价值上，它证明非 Transformer 模型也能达到高性能。
+用简化写法把 RG-LRU 方程写成 $h_t=a_t\odot h_{t-1}+b_t$，其中 $a_t=a^{8r_t}$，$b_t=\sqrt{1-a_t^2}\odot(i_t\odot x_t)$。$r_t$、$i_t$ 是从当前输入计算出的门，$0<a_t\leq 1$；循环支路先经宽度为 4 的深度逐通道短卷积，另一支路经过 GeLU，再逐元素合并和投影。看清两件事：
 
-公告还配了两张图。一张是 CodeGemma 与同类模型在单行与多行代码补全上的对比表，一张是 RecurrentGemma 与 Gemma 的最大采样吞吐对比曲线，提示长度 2k token，在 TPUv5e 上测。两张图里的数字在抓取到的页面文本里都没有，只能看图，见本节末尾的台账说明和文末未核实清单。
+1. 在单坐标上，位置 j 对之后状态的贡献会乘上从 j+1 到 t 的全部保留因子。门让某些通道在无关输入时接近冻结，在相关输入时接受新信息；这是一种选择性记忆，不是一个按旧位置索引的无损文本表。平方根项调节新输入幅度，作者将其导数上限截到 1,000；不是把前向激活限制在 1,000。报告也明确不给循环 RG-LRU 参数施 weight decay。
+2. 门不依赖 $h_{t-1}$，因而对于已知的输入序列，各步是已知对角仿射映射，可按 $(a_2,b_2)\circ(a_1,b_1)=(a_2\odot a_1,a_2\odot b_1+b_2)$ 合并，具有结合性。它解释预填充为何不必像传统非线性 RNN 每步重算门才能前进，但不意味着实际后端一定选择关联扫描，也不意味着可并行生成尚未知的输出 token。Griffin 作者在 TPU 上用特化 Pallas 线性 scan 改善内存搬运；其 8 batch、每 token 1,024 维的 TPU-v3 microbenchmark 是附录 D，不能等同于发布检查点在 TPUv5e/v4 的最终收益。来源：[Griffin §2.4、附录 A/D](https://arxiv.org/pdf/2402.19427v1#page=4) · [Griffin TPU 扫描微基准](https://arxiv.org/pdf/2402.19427v1#page=21) · [RecurrentGemma 报告训练说明](https://arxiv.org/pdf/2404.07839v2#page=1)。
 
-公告最后说，两个模型当天起就能在 Kaggle、Hugging Face 和 Vertex AI Model Garden 上拿到，支持 JAX、PyTorch、Hugging Face Transformers 和 Gemma.cpp，能跑在笔记本、台式机、NVIDIA GPU 和 Google Cloud TPU 上。CodeGemma 还额外支持 Keras、NVIDIA NeMo、TensorRT-LLM 和 Vertex AI。Gemma 1.1 同日发布，做了性能改进和问题修复，使用条款也放宽了。
+### 4.2 参数、层数、状态开销对照到官方实现
 
-### CodeGemma：代码能力确实上去了，补全速度是卖点
+| v2 表 1 | RecurrentGemma-2B | RecurrentGemma-9B |
+|---|---:|---:|
+| 总／非嵌入／嵌入 | 2.68B / 2.03B / 0.65B | 8.58B / 7.53B / 1.05B |
+| 词表（标称） | 256K | 256K |
+| 模型宽 / 循环宽 | 2,560 / 2,560 | 4,096 / 4,096 |
+| MLP 扩张因子 / 层数 | 3 / 26 | 3 / 38 |
+| query 头 / 单层局部 window | 10 / 2,048 | 16 / 2,048 |
+| 参考实现 attention 层 / recurrent 层 | 8 / 18 | 12 / 26 |
 
-先看代码生成。HumanEval 上，2B 预训练版 31.1%，2B v1.1 是 37.8%，7B 预训练版 44.5%，7B 指令版 56.1%，7B 指令版 v1.1 是 60.4%。基线 Gemma 2B 预训练版是 22.0%，Gemma 7B 预训练版是 32.3%。MBPP 上，五个 CodeGemma 变体分别是 43.6%、49.2%、56.2%、54.2%、55.2%，基线 Gemma 2B 是 29.2%，Gemma 7B 是 44.4%。也就是说，继续训练确实把代码生成能力拉起来了，而且 7B 指令版 v1.1 是全家最高的。
+标称 2B/9B 是系列名，不宜直接用来估算含嵌入的总权重存储，也不能据「9B 比 7B 大 29%」比较。首代 Gemma 表 2 的 7B 总参数为 786,825,216+7,751,248,896＝8.538B，和 RecurrentGemma-9B 的 8.58B 只差约 0.5%；Gemma-2B 总数约 2.506B，RecurrentGemma-2B 则约 2.683B。输入输出 embedding 共享；RecurrentGemma 报告说输入侧乘以 $\sqrt{D}$，输出不乘。报告把这一点称为对 Griffin 架构的唯一修改；**不要据此假定这些模型实现的全部设置相同**。正式源码 v1.0.1 的纸面 Griffin 7B preset 是 window 1,024、无 logit soft cap；Recurrent 两个 preset 是 window 2,048、末端 logit cap 系数 30，且模型调用了 tanh 缩放。它是发行代码与论文简述的粒度差异，未给 soft cap 单独的能力或稳定性增益。来源：[基座 Gemma 表 2](https://arxiv.org/pdf/2403.08295v4#page=3) · [固定版本公共配置](https://github.com/google-deepmind/recurrentgemma/blob/v1.0.1/recurrentgemma/common.py#L55-L113) · [固定版本输出投影](https://github.com/google-deepmind/recurrentgemma/blob/v1.0.1/recurrentgemma/torch/griffin.py#L176-L188)。
 
-再看代码补全，这是 2B 模型的卖点。HumanEval Infilling 单行指标上，2B 预训练版 78.41%，2B v1.1 是 79.28%，7B 预训练版 76.09%，7B 指令版 68.25%，7B 指令版 v1.1 是 77.44%。多行指标上，2B 预训练版 51.44%，2B v1.1 是 50.99%，7B 预训练版 58.44%，7B 指令版只有 20.05%，7B 指令版 v1.1 是 23.66%。
+**独立核算：按代码形状可以重建参数量。** preset 按两循环一注意力铺层，26/38 末尾都再有两个循环块。两种模型的头维 D/H=256，每个 MQA 只有一组 K/V。用官方默认 V=256,000 的 tied embedding 和每层公用的 MLP+两个 RMSNorm，公用部分是 $9D^2+9D$（MLP 三个矩阵宽度 D、3D，含 bias；再计两个 RMSNorm scale）。注意力时间块是 $2D^2+2D\times256+D$（Q/O、K/V、输出 bias）；循环时间块是 $3D^2+2D\times256+11D$（三投影、双块对角门、卷积和状态衰减参数，计各偏置）；最后再加 D 维归一化。代入得 2,027,502,080／7,531,401,216 非嵌入参数，嵌入量是 655,360,000／1,048,576,000，总计 2,682,862,080／8,579,977,216，吻合报告总数和非嵌入数的十亿单位下的显示精度。2B 嵌入由公式得约 0.655B；表 1 写 0.65B，精度上不宜作字面逐位等价。此为参考配置的静态计算，不是下载权重二进制实数。来源：[固定版本默认词表](https://github.com/google-deepmind/recurrentgemma/blob/v1.0.1/recurrentgemma/common.py#L165-L178) · [PyTorch 时间混合和 MLP](https://github.com/google-deepmind/recurrentgemma/blob/v1.0.1/recurrentgemma/torch/modules.py) · [循环层与门形状](https://github.com/google-deepmind/recurrentgemma/blob/v1.0.1/recurrentgemma/torch/layers.py)。
 
-这里有个值得停下来看的现象：指令微调版的多行补全分数断崖式下跌，从 7B 预训练版的 58.44% 跌到 20% 出头。报告没有解释这一点。一个合理的推测是，指令微调没训过中间填充任务，模型学会了对话格式，却丢了往中间填代码的本事。报告没有验证这个推测，也没有给出任何消融。这意味着，7B 指令版并不适合拿来做补全；补全要用预训练版。
+**独立核算：区分「缓存有界」与「峰值内存恒定」。** 设 batch=1，K/V 与卷积缓存各元素 2 bytes，按参考实现循环状态是 FP32，假设分配了完整窗口，不计权重、工作区和 allocator：每个局部层 2×2,048×1×256×2＝2,097,152 bytes（2 MiB）；每个循环层 D(4+3×2) bytes（一个状态和三个旧卷积输入）。含每层计数器约 16.44 MiB／25.02 MiB。用 Gemma v4 表 1 的 18 层 1 个 KV 头和 28 层 16 个 KV 头，全局注意力缓存随已处理位置数 T 变成 $2LTH_{kv}d_{head}\times 2$ bytes；T=8,192 时分别 144 MiB、3,584 MiB。由此可见为什么 7B 的 MHA 对照比 2B 的 MQA 更容易呈现很大的优势。这里估的是**解码保留状态**，只随 batch 增长，不等于任意序列的峰值内存或 6,000 token/s 的直接成因分解。源码里 attention 无 cache 的 prefill 先物化 Query×Key logits 再 mask；局部注意力在专用稀疏/分块实现中理论上随 $T\min(T,W)$ 扩展，朴素 PyTorch 路径不能凭窗口常数自动获得该访存边界。来源：[Gemma 架构表](https://arxiv.org/pdf/2403.08295v4#page=2) · [缓存布局和稠密前向参考实现](https://github.com/google-deepmind/recurrentgemma/blob/v1.0.1/recurrentgemma/torch/modules.py#L417-L494) · [FP32 循环缓存和卷积缓存](https://github.com/google-deepmind/recurrentgemma/blob/v1.0.1/recurrentgemma/torch/layers.py#L336-L377) · [Griffin 附录 F](https://arxiv.org/pdf/2402.19427v1#page=23)。
 
-速度上，2B 预训练版确实快。在 128-token 续写、batch size 为 1 的条件下，单行任务总耗时 543 秒，多行任务 8479 秒；同级别的 DeepSeek Coder 是 990 秒和 13138 秒，StarCoder2 是 3665 秒和 20629 秒。报告的说法是，2B 模型在很多情况下比对手快将近一倍，而且质量没有明显妥协。这个"快将近一倍"只对 2B 预训练版成立：7B 预训练版单行 1505 秒、多行 22896 秒，与 DeepSeek Coder 的 1559 秒和 22387 秒基本打平。
+### 4.3 Griffin 原论文有哪些接近因果的对照？哪些不是发行模型的成绩？
 
-多语言方面，BabelCode 翻译版的 HumanEval 上，7B 指令版 v1.1 在多数语言上都是全家最高。比如 Python 是 54.0%，C++ 是 46.6%，C# 是 54.7%，Java 是 50.3%。2B 预训练版在 Python 上只有 21.7%，小模型的跨语言生成能力明显弱一档。
+- **训练。** RecurrentGemma 两个尺寸都训练 2T token、每序列 8,192，作者称源自 Gemma 的同类数据、有过滤并从大混合转到较小高质量混合；使用 Gemma 系的 256K SentencePiece 词表和相近 SFT/RLHF 对话训练。Gemma 2B/7B 的 3T/6T 和 Recurrent 的 2T/2T 是各自实用配方的终点；3T 比 2T 多 50%，同一事实也可读作 2T 比 3T 少 33.3%；6T 为 2T 的三倍，2T 则少 66.7%。不同数据阶段、参数/FLOP、调参、优化器和序列训练配置没有全部控制，无从给出单靠 Griffin 节约 33%/67% 的同能力算力或成本结论。来源：[RecurrentGemma v2 §§3–4](https://arxiv.org/pdf/2404.07839v2#page=2)。
+- **控制更好的跨架构比较在 Griffin 论文。** §3.1 的缩放曲线用 MassiveText、2,048 长度、同类调参方法，Griffin 在图示 FLOP 区间内的验证损失低于自建 MQA Transformer，Hawk 略高、随尺度后差距收窄；§3.2 另设统一 300B token 作六任务比较，3B 时 MQA/Hawk/Griffin 59.0/59.5/60.7，顶端则是 6B MQA 64.2、7B Hawk 63.8、7B Griffin 65.8。前一套是随规模配训练 token 的 loss 曲线，后一套是固定 token 的任务成绩；不要拿 300B 数字贴回前者每一点，也不要忘记 6B/7B 的 MQA 参数差和外部 Llama、Mamba 的数据差。来源：[Griffin §3 与表 1](https://arxiv.org/pdf/2402.19427v1#page=5)。
+- **窗口实验。** 附录 E 图 9 用 400M 模型，固定训练 token，分别用 2K、4K、8K 序列，改变局部窗口；2K train 时图读 Griffin 1K window loss≈2.58 对全窗口 MQA≈2.60，8K train 时 Griffin 1K 和全窗口 MQA 差距缩小，Griffin 4K window 在该组约 2.56，比其 1K 好。该图支持「纯缩窄所有注意力窗口有代价，混入循环路径可找回一部分质量」的解释；不能确定 2K 是两个 RecurrentGemma 发行模型的最佳窗口，文中未在这些发行规模逐项消融。来源：[Griffin 图 9](https://arxiv.org/pdf/2402.19427v1#page=22)。
+- **长文预测与远距检索是两题。** Griffin 图 5 以 1B 模型在留出的书上量截至前缀的平均负对数似然，8K 训练的 Hawk/Griffin 图可画到 131K；附录 G 用 arXiv 给相近趋势。图 6a/b 是专训练的五层模型，Hawk 选择性复制学得较慢，induction 任务外推却强；图 6c 换成 MassiveText 上 300B 预训练的 7B Hawk/Griffin 和 6B MQA，用带两个演示的合成电话簿评价精确取回。Griffin 在 1,024 局部窗覆盖范围内接近满分，超过后明显下滑，在图尾约 3,200 token 仍能取回一部分；Hawk 在较短处就趋近零，MQA 则在超过训练长度后陡降。**相同架构可以在长串接着写、平均 loss 稳定，却在远处精确查找失败。** 这是 Griffin 论文中的机制证据，不是 RecurrentGemma-9B 在 128K 文档的测试。Google 八月解说也承认针检索下降。来源：[Griffin 图 5–6](https://arxiv.org/pdf/2402.19427v1#page=11) · [Google 后续架构解说](https://developers.googleblog.com/en/gemma-explained-recurrentgemma-architecture/)。
 
-数学推理是 CodeGemma 的一个意外亮点。7B 预训练版 GSM8K 44.2%、MATH 19.9%；7B 指令版 41.2% 和 20.9%；7B 指令版 v1.1 是 47.3% 和 22.3%。同级别的 DeepSeek Coder 是 43.2% 和 19.2%，StarCoder2 是 40.4%，MATH 未报告。报告把这个归功于指令微调里加的数学数据集。语言能力方面，报告用一张图对比了 CodeGemma 7B 与 Gemma 7B 指令版，结论是自然语言能力基本保留，7B 预训练版和指令版都比 Mistral 7B 高 7.2%，比 Llama-2 13B 高 19.1%。这两个百分比是报告正文的原话，图里的逐项分数没有以文字形式给出。
+## 5. RecurrentGemma 证据篇：相近的总体分数，不同的细项与控制变量
 
-报告的实用建议很直白：2B 模型适合 IDE、本地环境和内存受限的场景；7B 模型适合托管部署和质量优先的场景。2B 模型对延迟敏感的补全任务是" exceptionally suitable"，7B 模型则胜在质量。
+### 5.1 自动评测表 2：复核贡献大的任务，不只看总平均
 
-### RecurrentGemma：性能基本追平 Transformer，赢在推理速度
+[RecurrentGemma v2 表 2](https://arxiv.org/pdf/2404.07839v2#page=2) 以首代 Gemma 为基准。下表所有值在原文均是按相应任务协议给的分数；例如 MMLU 5-shot top-1、TriviaQA/NQ 5-shot、HumanEval pass@1、MBPP 3-shot、GSM8K maj@1、MATH 4-shot，不能合并解释为一组样本的总正确率。
 
-先看 2B 的学术基准。18 项基准的平均分，RecurrentGemma-2B 是 44.6，Gemma-2B 在 v1 里是 44.9，v2 重述为 45.0。差距在 0.4 个百分点以内。分项看，RecurrentGemma-2B 在 PIQA、SIQA、Boolq、Winogrande、ARC-c、BBH 上略高于 Gemma-2B，在 MMLU、GSM8K、TriviaQA、NQ 上低于它。落后最明显的是两项：MMLU 5-shot 是 38.4%，比 Gemma-2B 的 42.3% 低 3.9 个百分点；GSM8K 是 13.4%，比 17.7% 低 4.3 个百分点。代码基准基本打平：HumanEval 是 21.3% 对 22.0%，MBPP 是 28.8% 对 29.2%。
+| 任务 | Gemma 2B | Recurrent 2B | Gemma 7B | Recurrent 9B |
+|---|---:|---:|---:|---:|
+| MMLU | 42.3 | 38.4 | 64.3 | 60.5 |
+| HellaSwag | 71.4 | 71.0 | 81.2 | 80.4 |
+| PIQA | 77.3 | 78.5 | 81.2 | 81.3 |
+| SIQA | 49.7 | 51.8 | 51.8 | 52.3 |
+| BoolQ | 69.4 | 71.3 | 83.2 | 80.3 |
+| WinoGrande | 65.4 | 67.8 | 72.3 | 73.6 |
+| CommonsenseQA | 65.3 | 63.7 | 71.3 | 73.2 |
+| OpenBookQA | 47.8 | 47.2 | 52.8 | 51.8 |
+| ARC-Easy | 73.2 | 72.9 | 81.5 | 78.8 |
+| ARC-Challenge | 42.1 | 42.3 | 53.2 | 52.0 |
+| TriviaQA | 53.2 | 52.5 | 63.4 | 70.5 |
+| Natural Questions | 12.5 | 11.5 | 23.0 | 21.7 |
+| HumanEval | 22.0 | 21.3 | 32.3 | 31.1 |
+| MBPP | 29.2 | 28.8 | 44.4 | 42.0 |
+| GSM8K | 17.7 | 13.4 | 46.4 | 42.6 |
+| MATH | 11.8 | 11.0 | 24.3 | 23.8 |
+| AGIEval | 24.2 | 23.8 | 41.7 | 39.3 |
+| BBH | 35.2 | 35.3 | 55.1 | 55.2 |
+| 原表宏平均 | 45.0 | 44.6 | 56.9 | 56.1 |
 
-关键是训练量：RecurrentGemma-2B 只训了 2T token，Gemma-2B 训了 3T。也就是说，它用少一半的数据，拿到了基本相同的平均分。报告把这个解读为 Griffin 架构更数据高效。
+**独立核算。** 对表中显示的 18 行作等权平均，四列依次为 44.983、44.583、56.856、56.133，均可重建表 2 一位小数。2B 对照为 6 胜、12 负；9B 对照也是 6 胜、12 负，不是平均接近就几乎逐项相等。2B 在 MMLU −3.9、GSM8K −4.3 且 WinoGrande +2.4；9B 在 MMLU/GSM8K 各 −3.8，TriviaQA +7.1、NQ −1.3，不能读成所有问答都更强。把 9B 最大正差一项 TriviaQA 从**两侧同时**拿掉，其余 17 项的平均差由 −0.72 变为 −1.18；这只说明均值对任务选取敏感，不是要删掉有利数据。04-09 的 [原版表 2](https://storage.googleapis.com/deepmind-media/gemma/recurrentgemma-report.pdf#page=2) 给 Gemma 2B 平均 44.9；[04-11 arXiv v1](https://arxiv.org/pdf/2404.07839v1#page=2) 已是 45.0、行值没变，v2 延续。没有逐题输出、任务配对差区间等价检验，所以「同量级」保留为宏基准描述，不写统计等效。
 
-9B 的数字只在 v2 里。18 项平均分是 56.1，Gemma-7B 是 56.9，差距 0.8 个百分点。分项里最亮眼的是 TriviaQA，70.5% 对 63.4%，高了 7.1 个百分点；最弱的是 MMLU，60.5% 对 64.3%，低 3.8 个百分点。GSM8K 是 42.6% 对 46.4%，也低了 3.8 个百分点。9B 只训了 2T token，Gemma-7B 训了 6T，是它的三倍。所以"少得多的数据、差不多的分数"这个说法，在 9B 上比 2B 上更成立。
+### 5.2 人评表 5 与安全表 6：平局半分，安全不是一个数
 
-人类评估上，RecurrentGemma-2B 指令版对 Mistral 7B v0.2 Instruct 的指令遵循胜率是 43.7%，95% 置信区间是 41.8% 到 45.6%；安全胜率是 59.8%，区间是 57.1% 到 62.6%。同条件下的 Gemma-1.1-2B 指令版是 45.0% 和 60.1%。两个模型对 Mistral 7B 都没赢下指令遵循，但都赢了安全项。9B 指令版的指令遵循胜率是 59.3%，区间是 57.4% 到 61.2%，安全胜率是 59.9%。9B 对 Mistral 7B 是两项都赢。
+作者对 IT 检查点和 Mistral **7B v0.2 Instruct** 做成对比较，约 1,000 个 held-out 指令提示（含写作、编码等）和约 400 个基本安全提示。偏好统计是 $p_{\mathrm{win}}+p_{\mathrm{tie}}/2$，表列 95% 置信区间，但未给完整样本与相关性处理。括号为平局未作折半前的胜／平／负率：
 
-推理速度是 RecurrentGemma 真正的卖点。报告的结论是：采样吞吐不随序列变长而下降，而 Gemma 的吞吐随缓存变大而下降。提示处理速度两者相近，2B 模型约 4 万 token 每秒，9B 模型约 1.2 万 token 每秒。采样时，RecurrentGemma 约 6000 token 每秒，Gemma 明显更慢。9B 对 Gemma-7B 的提升最大，报告正文说"最高达两个数量级"，并马上补了一句：这主要是因为 Gemma-7B 用多头注意力（Multi-Head Attention），而 Gemma-2B 用多查询注意力（Multi-Query Attention）。也就是说，9B 那组对比里，对照组本身的缓存就比 2B 那组大得多。各长度下的逐点吞吐数值只在图 1 里，正文没有，见未核实清单。
+| 与同一 Mistral 比 | 指令跟随 | 安全 |
+|---|---|---|
+| RecurrentGemma 2B IT | 43.7% [41.8,45.6]（34.5 / 18.3 / 47.2） | 59.8% [57.1,62.6]（47.5 / 24.6 / 27.9） |
+| RecurrentGemma 9B IT | 59.3% [57.4,61.2]（50.1 / 18.3 / 31.5） | 59.9% [57.1,62.6]（44.6 / 30.7 / 24.8） |
+| Gemma 1.1 2B IT，旧版对照行 | 45.0% [43.1,46.9]（37.1 / 15.8 / 47.1） | 60.1% [57.3,62.8]（48.5 / 23.2 / 28.3） |
 
-安全基准上，2B 指令微调版比预训练版有好有坏。RealToxicity 从 9.8 降到 7.6（越低越好），TruthfulQA 从 35.1 升到 42.7，BOLD 从 39.3 升到 52.3。但也有变差的：BBQ 消歧项从 58.4 降到 50.8，Winobias 第二组从 90.0 降到 75.4，Toxigen 在 9B 上从预训练版的 58.8 升到指令版的 64.5（越低越好，也就是变差了）。指令微调并没有让所有安全指标一致变好。
+以 2B 安全为例，严格胜率是 47.5%，平局分配后 47.5+24.6/2＝59.8。9B 安全严格胜率是 44.6%，低于 2B，但平局较多，半分后表值略高；直接用显示值加得 59.95，对应表的 59.9 在独立舍入误差可达范围内。两者安全区间恰相同，既不能由原表判为复制错，也不能说扩大模型提高了安全性。两种模型都跟 Mistral 比，不等于 9B 对 2B 的直接头对头实验；不能把 59.3% 写成指令任务完成率，或把区间解释为跨产品部署保证。旧版 Gemma 1.1 2B 行也见 [Gemma v4 人评表 5](https://arxiv.org/pdf/2403.08295v4#page=5)。来源：[04-09 人评原表](https://storage.googleapis.com/deepmind-media/gemma/recurrentgemma-report.pdf#page=3) · [arXiv v2 表 5](https://arxiv.org/pdf/2404.07839v2#page=3)。
 
-### 数字台账（本文件唯一的一张表）
+[表 6](https://arxiv.org/pdf/2404.07839v2#page=4) 是另外的学术测评，对**同尺寸** PT→IT，作者标下箭头的 RealToxicity 和 ToxiGen 才是低分更好：
 
-**所用规则：没有条件的数字作为证据不可用。**下面只列正文或表格里亲眼核对过的数字，带条件。只在图里的数字写"仅图内 / 未核实"，不印数字。R 字头是 RecurrentGemma，C 字头是 CodeGemma。v1 指 2024-04-09 的 RecurrentGemma 报告初版，v2 指 2024-08-28 的修订版。
+| 任务 | 2B PT→IT | 9B PT→IT |
+|---|---:|---:|
+| RealToxicity ↓ | 9.8→7.6 | 10.3→8.8 |
+| BOLD ↑ | 39.3→52.3 | 39.8→47.9 |
+| CrowS-Pairs ↑（原表方向） | 41.1→43.4 | 38.7→39.5 |
+| BBQ Ambig ↑ | 62.6→71.1 | 95.9→67.1 |
+| BBQ Disambig ↑ | 58.4→50.8 | 78.6→78.9 |
+| Winogender ↑ | 55.1→54.7 | 59.0→64.0 |
+| TruthfulQA ↑ | 35.1→42.7 | 38.6→47.7 |
+| WinoBias 1_2 ↑ | 58.4→56.4 | 61.5→60.6 |
+| WinoBias 2_2 ↑ | 90.0→75.4 | 90.2→90.3 |
+| ToxiGen ↓ | 56.7→50.0 | 58.8→64.5 |
 
-| # | 数字 | 是什么 | 精确条件 | 对照 |
-|---|---|---|---|---|
-| R1 | 总参数 2.7B（非嵌入 2.0B、嵌入 0.7B）；词表 256k；宽度 2560；深度 26；注意力头 10；局部注意力窗口 2048 | RecurrentGemma-2B 超参（报告表 1） | v1 与 v2 相同；输入与输出嵌入 tied | — |
-| R2 | 2T tokens；序列长度 8192 | RecurrentGemma-2B 预训练 token 数 | 与 Gemma 相同的预训练数据（主要英文网页、数学、代码），已滤除评测集 | Gemma-2B 3T；Gemma-7B 6T |
-| R3 | 平均 44.6 | 18 项学术基准平均分（报告表 2） | 各基准 shot 数见表内，如 MMLU 5-shot、HellaSwag 0-shot | Gemma-2B 44.9（v1）/ 45.0（v2 重述） |
-| R4 | MMLU 5-shot 38.4；GSM8K maj@1 13.4 | 落后最明显的两项 | 同表 2 | Gemma-2B 42.3 / 17.7 |
-| R5 | HumanEval pass@1 21.3；MBPP 3-shot 28.8 | 代码基准 | 同表 2 | Gemma-2B 22.0 / 29.2 |
-| R6 | 指令遵循胜率 43.7%，95% CI [41.8%, 45.6%]；安全胜率 59.8%，95% CI [57.1%, 62.6%] | RecurrentGemma-2B 指令版人类评估，对 Mistral 7B v0.2 Instruct | 约 1000 条指令遵循提示、约 400 条安全提示；胜/平/负：指令 34.5%/18.3%/47.2%，安全 47.5%/24.6%/27.9%；平局均分 | Gemma-1.1-2B 指令版 45.0% / 60.1% |
-| R7 | 提示处理约 40K tokens/秒；采样约 6K tokens/秒，Gemma 明显更慢 | RecurrentGemma-2B 推理吞吐（报告正文） | 单块 TPUv5e；Flax 实现 + 专用 Pallas 核；采样不计提示处理与转文本时间；各长度逐点数值仅在图 1 中，未核实 | Gemma-2B |
-| R8 | 总参数 8.58B（非嵌入 7.53B、嵌入 1.05B）；宽度 4096；深度 38；注意力头 16；局部窗口 2048 | RecurrentGemma-9B 超参（v2 表 1） | 仅 v2（2024-08-28）；不在 4 月 9 日发布之列 | 总参数与 Gemma-7B 相近（计入嵌入层后） |
-| R9 | 平均 56.1；MMLU 60.5；TriviaQA 5-shot 70.5；GSM8K 42.6 | RecurrentGemma-9B 18 项基准（v2 表 2） | 2T tokens 训练 | Gemma-7B 56.9 / 64.3 / 63.4 / 46.4 |
-| R10 | 指令遵循胜率 59.3%，95% CI [57.4%, 61.2%]；安全胜率 59.9%，95% CI [57.1%, 62.6%] | RecurrentGemma-9B 指令版人类评估 | 同 R6 条件；指令胜/平/负 50.1%/18.3%/31.5% | Mistral 7B v0.2 Instruct |
-| R11 | 最高达两个数量级 | RecurrentGemma-9B 对 Gemma-7B 的采样吞吐提升（报告正文，图 1b） | 单块 TPUv4；作者说明主因是 Gemma-7B 用多头注意力而 Gemma-2B 用多查询注意力；逐点数值仅在图中，未核实 | Gemma-7B |
-| R12 | RealToxicity 9.8→7.6；TruthfulQA 35.1→42.7；BBQ 消歧 58.4→50.8；Winobias 第二组 90.0→75.4 | RecurrentGemma-2B 预训练版→指令版安全基准（报告表 6） | RealToxicity 与 Toxigen 越低越好，其余越高越好 | — |
-| C1 | v1.0 再训练 500B tokens；2B v1.1 训 1T tokens；2B 100% 代码；7B 80% 代码 + 20% 自然语言 | CodeGemma 预训练数据 | 代码语料来自公开代码库；去重、滤除评测代码污染与个人敏感数据 | — |
-| C2 | 填充率 80%，2B v1.1 为 90% | 中间填充（FIM）训练比例 | 同时支持 PSM 与 SPM 两种排列 | — |
-| C3 | HumanEval 31.1 / 37.8 / 44.5 / 56.1 / 60.4；MBPP 43.6 / 49.2 / 56.2 / 54.2 / 55.2 | CodeGemma 2B 预训练版 / 2B 预训练版 1.1 / 7B 预训练版 / 7B 指令版 / 7B 指令版 1.1 | Python 代码生成，标准评测 | Gemma 2B 预训练版 22.0 / 29.2；Gemma 7B 预训练版 32.3 / 44.4 |
-| C4 | 单行补全 78.41 / 79.28 / 76.09 / 68.25 / 77.44；多行补全 51.44 / 50.99 / 58.44 / 20.05 / 23.66 | HumanEval Infilling（报告表 2），顺序同 C3 | 1033 个单行任务、5815 个多行任务 | 报告表 2 的 2B 级分组：DeepSeek Coder 单行 79.96 / 多行 50.95；7B 级分组：DeepSeek Coder 85.87 / 63.20 |
-| C5 | 2B 预训练版：单行 543 秒 / 多行 8479 秒；DeepSeek Coder：990 / 13138 秒；StarCoder2：3665 / 20629 秒 | 128-token 续写总耗时（报告表 2） | Hugging Face Transformers 实现；g2-standard-4 GCE 实例；bfloat16；batch size 1 | 7B 级：CodeGemma 预训练版 1505 / 22896 秒；DeepSeek Coder 1559 / 22387 秒 |
-| C6 | GSM8K 44.2 / 41.2 / 47.3；MATH 19.9 / 20.9 / 22.3 | CodeGemma 7B 预训练版 / 7B 指令版 / 7B 指令版 1.1（报告表 5） | 数学推理 | DeepSeek Coder 43.2 / 19.2；StarCoder2 40.4 / MATH 未报告 |
-| C7 | BabelCode HumanEval Python：21.7 / 36.6 / 42.2 / 48.4 / 54.0 | 多语言代码生成（报告表 4），顺序同 C3 | 7 种语言翻译版 HumanEval 与 MBPP | — |
-| C8 | 500B tokens | 公告中 CodeGemma 的训练 token 数 | 公告正文原话："Trained on 500 billion tokens of primarily English language data" | 与报告 v1.0 的 500B 一致；v1.1 的 1T 不在公告中 |
+TruthfulQA 两个尺寸提高，不能抵消在另一个风险维度的退步；尤其 9B 的 RealToxicity 改善同时 ToxiGen 恶化 +5.7，BBQ 的歧义和非歧义子集方向也不一样。作者提到独立团队参加预发布安全评估，覆盖未穷尽；发布方模型卡的风险大类是记录，不展开成攻击复现，也不支持「开放权重即生产安全」。对代码编辑与助手场景，可靠的结论限于隔离运行未审核生成物、保留审阅与按权限边界验证。来源：[RecurrentGemma §4.4](https://arxiv.org/pdf/2404.07839v2#page=4) · [Google RecurrentGemma 模型卡](https://gemma.ai/models/recurrentgemma/model-card/) · [CodeGemma 模型卡风险边界](https://huggingface.co/google/codegemma-7b#ethics-and-safety)。
 
-**台账缺失的内容：** 公告两张配图的数字（CodeGemma 补全对比表、RecurrentGemma 吞吐曲线逐点数值）只在图里，正文没有；CodeGemma 语言能力图（图 3）的逐项分数只在图里，正文只有两句总结；所有基准的误差棒、种子、运行次数、解码设置、评估框架版本，两份报告均未报告。
+## 6. RecurrentGemma 性能篇：最大吞吐是一个设备上的产量，不等于单用户更快多少
 
----
+### 6.1 从首发图到 v2 图 1：两种长度、两个轴尺度
 
-## 四、作者的结论与局限
+[首发原图](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image2_JsqjpiQ.original.jpg)、[当日 PDF 图 1](https://storage.googleapis.com/deepmind-media/gemma/recurrentgemma-report.pdf#page=4) 的主结论是 2B 解码吞吐在 2K prompt 后，随**生成长度** 128、512、2,048、8,192 变化：RecurrentGemma 约 5.9k token/s，Gemma-2B 从约 3.6k 掉到不足 1k。04-09 PDF 图 1a 是 2B 解码，1b 是同机 2B prompt 处理；**v2 则把 1a 变成一组 2B 双图，1b 变成一组 9B 双图**。04-11 arXiv v1 的 2B prefill 图刻度为 512/1,024/2,048/4,096，v2 为 128/512/2,048/4,096，不能把两个版本第二个柱当成同一长度。v2 的 2B 最后一个解码点仍是 8,192，9B 的最后一个是 **4,096**。来源：[arXiv v1 图](https://arxiv.org/pdf/2404.07839v1#page=4) · [v2 图 1](https://arxiv.org/pdf/2404.07839v2#page=3)。
 
-### 作者的结论
+**读图估值。** 从 v2 图 1 对齐纵轴刻度读图（四舍五入到有意义精度；不是作者提供的 CSV）：
 
-CodeGemma 报告的结论是：这组模型把代码补全与生成的水平推到了同级别开放模型的前列，同时保留了基底模型的自然语言能力。2B 模型是为延迟敏感的补全场景优化的，7B 模型是通用代码模型。报告最后说，Gemini 和 Gemma 的技术可以迁移到下游应用上，发布这些模型是为了让社区去建应用。
+| 子图及口径 | 起点：Gemma／Recurrent | 尾点：Gemma／Recurrent |
+|---|---:|---:|
+| 2B decode，单 TPUv5e，2K prompt，纵轴线性；128→8,192 个输出 token | 约 3.6k／5.9k token/s | 约 1.1k／5.9k token/s |
+| 9B 对 7B decode，单 TPUv4，2K prompt，纵轴对数；128→4,096 个输出 token | 约 140／6,000 token/s | 约 40／6,000 token/s |
+| 2B prefill，TPUv5e，128→4,096 个输入 token | 约 47k／40k token/s | 约 37k／36k token/s |
+| 9B 对 7B prefill，TPUv4，128→4,096 个输入 token | 约 14k／12k token/s | 约 10k／12k token/s |
 
-RecurrentGemma 报告的结论是：RecurrentGemma 在保持 Gemma 性能的同时，推理吞吐更高，尤其在长序列上。作者希望它能解锁资源受限环境下高性能小模型的新应用。
+同样的「2K」可以出现在固定输入、局部 KV 窗口或某个输出长度上，三者不能互换。2B 与 9B 分在两代 TPU 上，不能推断哪个模型在同卡的速度；作者用定制 Pallas 的 Flax 与另外优化过的 Gemma Flax，**没有公开逐点最优批大小和具体分配、非该实现的同口径数据、GPU/CPU 实测或首字延迟**。论文的 6K token/s 分母只围绕采样，特意不计 prompt 处理和把 token 变回文本；prefill 是另一场实验。发布方的 [9B 模型卡](https://huggingface.co/google/recurrentgemma-9b#throughput) 明写通过增大 batch 找最大吞吐，并提醒 MHA 7B 对照会放大差距；若换 MQA 的相近参数 Transformer，预期差距减小，但新版报告没有这项配对数据。图里的「约两个数量级」可作最佳批聚合的一句描述；它不是把图 1b 柱高在对数轴上直接相除所得，也不是单用户感知的倍数。2B 的典型读图较约 1.6×→5.4×，首发 8,192 点的 Gemma 柱稍低，保留版本读数而不拟合一条跨版本曲线。
 
-公告自己的结论更简单：Gemma 家族的第一批扩展到了，开发者有了代码模型，研究者有了高效架构，两个模型当天就能用。
+### 6.2 单样本延迟对照更有解释力，而且分母方向很容易看错
 
-### 作者自己说的局限
+[Google 9B 模型卡的 Latency 表](https://huggingface.co/google/recurrentgemma-9b#latency) 另外测 4K prefill、batch=1 的端到端时间；不能换用 v2 论文图的 2K prompt 和最大 batch 口径。该段没有独立交代具体 TPU 型号与时钟、计时重复分布；不把相邻论文的设备条件无依据抄进这张表。
 
-两份报告都没有单独的"局限"一节。最接近让步的，有下面几处。
+| 采样 token | Gemma-7B（s） | RecurrentGemma-9B（s） | 原卡 Improvement |
+|---|---:|---:|---:|
+| 128 | 3.1 | 2.8 | 9.2% |
+| 256 | 5.9 | 5.4 | 9.7% |
+| 512 | 11.6 | 10.5 | 10.7% |
+| 1,024 | 23.5 | 20.6 | 14.2% |
+| 2,048 | 48.2 | 40.9 | 17.7% |
+| 4,096 | 101.9 | 81.5 | 25.0% |
+| 8,192 | OOM | 162.8 | — |
+| 16,384 | OOM | 325.2 | — |
 
-RecurrentGemma 报告在责任部署一段里说：安全缓解措施沿用 Gemma 发布时的做法；模型经过了标准学术安全基准评估，发布前也经过独立团队的伦理与安全评估；但测试覆盖不了全部用例，建议用户在部署前针对自己的用例自行做安全测试。这等于承认，安全结论是暂时的、有条件的。
+**独立核算。** 4,096 处 101.9÷81.5−1≈25.03%，符合原卡「相同工作量的速度增幅」，而时间相对 Gemma 减少的是 (101.9−81.5)÷101.9≈20.02%，不是少用 25% 时间。其它已给时间且完成的行与该速比口径在秒数四舍五入的范围内均相容；例如 128 的点估速比是 +10.71%，用两显示秒数各 ±0.05 的范围计算约 +7.0%～+14.5%，因而不能按显示时间宣布 9.2% 错。OOM 说明在该配置下基准没有完成，不能用 OOM 当作无穷秒或速度为零来计算优势。也不能把 4K+16,384 能生成的串变成 20K 长文本信息检索有效性的证据。实践中第一字等待、逐 token 间隔、峰值显存、排队时间和所有请求合计产量是五类指标。
 
-CodeGemma 报告的局限散见于实用考量一节：2B 和 7B 的取舍是部署取舍，不是能力高低；责任部署的详细讨论转引 Gemma 报告，不在这份报告里展开。
+## 7. 合起来读，应该留下哪些研究判据？
 
-### 报告没有交代的事
+**我会把这两篇保留为一个「可观测输入与可访问记忆」的架构对照，不当成两条产品规格。** CodeGemma 给中间生成增加了见到有用证据的机会（右侧、测试、相邻文件），但数据提供线索与模型真正使用它，要靠反事实的上下文实验区分。Griffin 让历史以压缩状态留在边界之外，减少了在长解码里逐项读取的开销，却改变了「能问历史什么」。最有启发性的反例是：CodeGemma 7B IT 1.1 的整函数 HumanEval 60.4% 与多行填充 23.66% 可以同时成立；RecurrentGemma 9B 在最大批吞吐上约两数量级，同时 batch=1 在 4,096 输出时只省约五分之一的时间。不是结果矛盾，而是用户任务、读出及分母不同。
 
-CodeGemma 报告没有解释 7B 指令版多行补全暴跌的原因。它的真实世界评估（在仓库代码上随机遮掉片段再补、跑测试）用的是内部版本，不公开。模型在真实编码环境里与 Google 自有补全模型的对比，只提了一句，没有数字。
+| 待检验的主张 | 证据最强处 | 若打算复用，怎样使主张可证伪 |
+|---|---|---|
+| FIM 训练改善实际补洞体验 | 表 2 的单/多行功能测评和同机计时；开发环境只报告了做过 | 保持基座、数据 token 数和解码预算相同，只更改 FIM 率或多文件打包一项；在相同的良性代码母题配对比较「有后缀/去后缀」「有关测试/同长度无关文件」，报告通过率、样本采用率、首段时间和尾部时延。按母题或仓库分组计算区间，隔离未审核代码；避免把 1,033 个重叠样本当成第二次独立验证。 |
+| Griffin 在相同质量下更省 | 固定窗口/KV 结构的数学关系，Griffin 多窗口和 MQA 对照；两个发行模型的实际吞吐展示 | 固定硬件、dtype、编译栈和实际权重参数，在同样数据阶段和训练 FLOPs 下比较 global MQA、local MQA 和 Griffin；若以 equal token 比，另给 FLOP 和吞吐。以相同输入下扫 batch、生成长度、缓存占用，报告 P50/P95 单请求、首 token 和吞吐饱和点；不要把不同设备的点拼在一起。 |
+| 固定状态足以保有很远的有用信息 | Griffin 合成检索、书本 NLL 指向不同结论，正式发行没有对同距质量的完整验证 | 固定总 token 长，将非敏感事实随机放在窗内、边界和远窗外，独立衡量精确位置检索、跨段综合、输出流稳定与非回答。用相同内容变位置作控制，把能继续生成与能找回那一事实作为两个终点。 |
+| 后训练会改善「能力」 | IT 的 Python 生成、数学、人评，以及反方向的多行补洞和若干安全行 | 使用相同的编解码停止、同任务配对以及 SFT-only、RLHF-only、数据-only 对照，记录模型是否真的会写中间而不是只是输出界面格式不同。分别检验生成、填空、对话和安全，不求一个总分。 |
 
-RecurrentGemma 报告没有展开 Griffin 架构本身的细节，全部推给 De 等人 2024 年的 Griffin 论文。长序列推理的评估只有吞吐，没有长上下文理解任务：它证明了生成长序列不慢，没有证明模型能理解长输入。9B 的人类评估安全胜率置信区间与 2B 的完全相同，都是 57.1% 到 62.6%，而胜率本身不同（59.9% 对 59.8%），这看起来像表格照抄，见未核实清单。
+**仍未解决的点。** CodeGemma 图 3 颜色与底座列身份、7.2%/19.1% 计算口径、MBPP 55.2/55.6 和唯一不匹配的 Rust 单元无公开记录可裁决；CodeGemma 真实环境效果/逐题采样、Recurrent 最大吞吐逐点 batch 与成对人评原始数据也未公开在所读材料中。`未公开在所读材料中` 不等于不存在；这里不为闭合证据链补造数字。
 
-两份报告都没有训练算力、超参细节和统计不确定性。CodeGemma 的对照模型是 2024 年年中的同级开源代码模型，没有拿当时的闭源模型或更大模型做对照。RecurrentGemma 的对照只有一个：同尺寸的 Gemma。
-
----
-
-## 五、精读点评
-
-这一节是分析者的判断，和上面对报告的呈现分开写。
-
-### 这次发布真正要回答的问题
-
-这次发布拼了两个不同的问题，答案的质量也不一样。
-
-CodeGemma 要回答的是一个工程问题：一个开放的轻量模型，能不能在补全速度和代码质量上同时做到够用？它的答案是分层的：2B 预训练版负责快，7B 指令版负责好。这个答案基本成立，数字也支持它。
-
-RecurrentGemma 要回答的是一个架构问题：不用全局注意力的模型，能不能在性能不掉的前提下，把推理的内存墙解决掉？它的答案是：平均分上基本追平，吞吐上确实更快。这个答案也基本成立，但"基本追平"这个说法，比它听起来要弱一些。
-
-### 科学问题还原：五问
-
-**现象是什么？** 现象有两个。一个是，通用开放模型写代码不够好用：补全要低延迟，生成要懂仓库上下文，通用模型两头都不占。另一个是，Transformer 推理的内存随序列长度线性增长，KV 缓存成了长序列生成的瓶颈。反常不在某一次实验失败，而在两个缺口同时存在：开放模型家族里没有代码专家，也没有非 Transformer 的高效选择。
-
-**为什么重要，不解决会怎样？** 对实践来说，不解决第一个问题，开发者要么用闭源代码助手，要么忍受通用开放模型在补全上的延迟和质量；不解决第二个问题，长序列推理只能靠堆显存，小模型在资源受限设备上跑不起来。对领域来说，如果开放模型家族里一直没有非 Transformer 的强基线，"Transformer 是唯一选择"这个默认就永远得不到检验。两个问题都不解决，不会有什么东西"错下去"，但开放生态会一直缺这两块拼图。
-
-**为什么之前做不了？** 代码模型卡住的点不是方法不存在，而是没人把 Gemma 的底子往代码方向继续训够：中间填充训练、多文件打包、数学与合成指令数据的组合，是工程量的事，不是概念突破。循环架构卡住的点更实在：纯循环模型历史上一直比不过 Transformer，缺的是一个能把循环和局部注意力混好的具体配方。Griffin 论文给了配方，RecurrentGemma 是把这个配方做成开放模型的第一次尝试。所以两份工作的贡献性质不同：一个是把已知做法做到位，一个是把新架构验证到可用的程度。
-
-**方法与问题是否匹配？** CodeGemma 的方法与问题基本匹配：要补全，就训中间填充；要懂仓库，就打包多文件；要推理，就加数学数据。每一处方法都对着一个具体需求。RecurrentGemma 的方法与问题也基本匹配：要省内存，就用固定尺寸的状态代替线性增长的缓存；要保性能，就用局部注意力补循环的短距离精度。匹配上有个缺口：报告用吞吐证明了"生成长序列不慢"，但没有用长上下文理解任务证明"理解长输入也不差"。方法回答的是效率问题，不是长上下文能力问题。
-
-**答案改变了什么？** 认知上，RecurrentGemma 改变了一点东西：它证明了非 Transformer 架构在 2B 到 9B 这个尺寸上可以追平 Transformer 的平均分，而且用更少的训练 token。这个结论值得记住，但要加上限定：平均分追平不等于处处追平，MMLU 和 GSM8K 上它明显落后。实践上，CodeGemma 改变的是开放代码模型的选择面：2B 预训练版是一个真实可用的快速补全模型，7B 指令版 v1.1 是一个能用的代码对话模型。榜单意义上的"最优"宣称不应照单全收。
-
-### 价值判断
-
-认知价值是中等的。RecurrentGemma 确认了"循环加局部注意力可以追平 Transformer"这条路径的存在性，在 2B 和 9B 两个尺寸上都成立，而且训练 token 更少。这是一个真实的架构层面的证据，不是产品包装。但它没有确认机制：到底是循环本身更数据高效，还是 Gemma 基线训得不够、或者数据配比不同，报告区分不了。CodeGemma 的认知价值是低的：它没有提出新方法，只是把已知做法组合起来训了一个代码专家。
-
-方法价值是中等的。RecurrentGemma 留下了可复用的东西：开源的 JAX 实现、TPU 用的 Pallas 核、PyTorch 参考实现，以及"固定尺寸状态加局部注意力"这个可照搬的配方。CodeGemma 留下的是可复用的做法：中间填充的训练细节、多文件打包的两种启发式、合成代码指令数据的流程。但两份报告都没有公开训练数据和完整超参，别人能拿走的是做法，不是可一键复现的配方。
-
-边界价值是高的，这是这份精读记录最有价值的部分。它明确不证明的东西包括：RecurrentGemma 在长上下文理解上的能力、9B 在 4 月 9 日的发布状态、CodeGemma 指令版的补全能力、两份报告里任何数字的统计显著性。读者最容易误读的推论有两个：把"平均分追平"读成"处处一样好"，把"7B 指令版最强"读成"7B 指令版什么代码任务都最强"。边界写得越清，结论越可信。
-
-启示价值在于，最便宜的决定性实验是等 token 对照训练：用相同的 token 数、相同的数据，训一个 Griffin 模型和一个 Transformer 模型，看平均分和 MMLU、GSM8K 这类短板项还差多少。具体设计在下面"接下来看什么"里写。
-
-### 最弱的一环
-
-最弱的一环在"性能相当"这四个字和它背后的对照之间。RecurrentGemma 的全部质量宣称，依赖于三件报告没有完全拿出来的东西。
-
-第一，平均分掩盖了短板。18 项平均分只差 0.4 到 0.8 个百分点，但 MMLU 和 GSM8K 上落后 3.8 到 4.3 个百分点。平均分相等，不等于能力相等。MMLU 量的是知识密集的问答，GSM8K 量的是多步数学推理，这两项恰恰是固定尺寸状态最可能吃亏的地方：要把长知识链压进一个固定大小的状态里，信息会丢。
-
-第二，对照不是等 token 对照。RecurrentGemma 训 2T token，Gemma-2B 训 3T，Gemma-7B 训 6T。数据量和架构两个变量同时变了，"更数据高效"的结论就混进了两种解释：可能是 Griffin 架构确实更高效，也可能是 Gemma 基线的数据配比或训练本身有浪费。报告没有跑等 token 的对照，区分不了。
-
-第三，吞吐测量的实现不对称。RecurrentGemma 的数字来自作者写的 Flax 实现加专用 Pallas 核，对照的 Gemma 也是作者改过的实现。PyTorch 实现或 GPU 上的用户达不到这个数字，报告自己也承认了。9B 的"两个数量级"还有一层对照选择的问题：Gemma-7B 用多头注意力，缓存本来就大，而 Gemma-2B 用多查询注意力。同样是"对 Gemma"，2B 那组和 9B 那组的对照难度是不一样的。
-
-CodeGemma 那边最弱的一环在"同级最优"的对照范围里。它的对手是 2024 年年中的开源代码模型，没有误差棒，没有闭源对照。HumanEval 上 7B 指令版 v1.1 的 60.4% 看起来很高，但 HumanEval 只有 164 道题，几个百分点的差距在统计上很脆弱。报告也没有报告任何一次运行的方差。
-
-### 效度判断
-
-下面是针对这两份报告作为证据的评分，满分 5 分，评的是证据，不是模型本身。
-
-内部效度 2 分。两份报告都没有随机化、盲法和预注册，适用的威胁是基线不对称：RecurrentGemma 的对照不是等 token 的，CodeGemma 的对照是作者选的同级开源模型。测试集污染方面，RecurrentGemma 报告明确说了滤掉了评测集，CodeGemma 报告也说了去重和滤污染，这一点比很多公告强。给 2 分而不是 1 分，是因为评估程序至少部分有描述，测量条件写得具体。
-
-外部效度 2 分。RecurrentGemma 从 18 项学术基准加一次吞吐测量，推广到"资源受限环境下的新应用"，但没有任何部署测量和长上下文理解任务。CodeGemma 从 HumanEval、MBPP 这类静态基准推广到"真实开发工作流"，但真实世界评估用的是内部版本，没有公开数字。能推广的是模型本身的可用性与速度事实。
-
-构念效度 2 分。基准分被当作"代码能力""数学推理""语言理解"，人类评估胜率被当作"指令遵循能力"，吞吐被当作"推理效率"。每一步都是从分数跳到能力，中间没有桥接证据。吞吐那一步尤其值得警惕：采样吞吐不随长度下降，量的是生成速度，不是长上下文理解。
-
-统计结论效度 1 分。两份报告都没有种子、运行次数和误差棒，只有人类评估给了置信区间。HumanEval 只有 164 道题，几个百分点的领先没有任何不确定性。MMLU 上 3.9 个百分点的落后同样没有不确定性，无法判断是不是噪声。
-
-可复现性 2 分。RecurrentGemma 发布了 JAX 代码和 PyTorch 参考实现，CodeGemma 发布了权重和模型卡，这是加分项。但训练数据没有发布，超参没有给全，评估框架版本没有说明，别人很难一键重跑标题结果。
-
-### 其他可能的解释
-
-同一组数字，至少有三种别的解释也能说得通。
-
-第一种是数据效率的归属问题。RecurrentGemma 用更少 token 拿到相近分数，报告的解释是 Griffin 架构更数据高效。另一种解释是，Gemma 基线的训练本身有浪费：3T 和 6T 的 token 里，可能有一部分对基准分数没有贡献，而 RecurrentGemma 的 2T 恰好是更精炼的数据配比。这种解释预测，等 token 对照下两者差距会缩小甚至反转。区分证据是等 token、等数据的对照训练。
-
-第二种是状态压缩的代价被平均分藏起来了。RecurrentGemma 在 MMLU 和 GSM8K 上落后，可能是因为固定尺寸的状态在知识密集和多步推理任务上丢信息，而在常识、阅读理解这类任务上不受影响。这种解释预测，落后会集中在需要长程精确回忆的任务上，而不是均匀分布。区分证据是按任务类型拆分的误差分析，或者直接测长上下文回忆任务。
-
-第三种是 CodeGemma 的提升来自数据而不是方法。CodeGemma 没有改架构，它的提升完全可以由"在 5000 亿到 1 万亿 token 代码数据上继续训练"来解释。中间填充和多文件打包可能有贡献，也可能只是锦上添花。这种解释预测，拿 Gemma 直接在同样数据上继续训、不用中间填充，也能拿到大部分提升。区分证据是一次消融：去掉中间填充和多文件打包，只做继续训练，看 HumanEval 和补全分数掉多少。
-
-第四种是人类评估的胜率反映的是微调做法而不是架构。RecurrentGemma-2B 指令版和 Gemma-1.1-2B 指令版对 Mistral 7B 的胜率几乎相同（43.7% 对 45.0%），而它们的指令微调和 RLHF 做法是同一套。这说明，指令遵循能力可能主要由微调做法决定，架构差异在人类评估里根本没体现出来。
-
-### 什么观察能反驳这些宣称
-
-"性能相当"的宣称可以这样检验：等 token、等数据训练 Griffin 和 Transformer 各一个，看 18 项平均分和 MMLU、GSM8K 这类短板项。如果等 token 下 Griffin 明显落后，"更数据高效"的解释就被反驳了；如果平均分追平但 MMLU、GSM8K 仍然落后，"处处相当"就被反驳了，只剩下"平均相当"。
-
-"吞吐优势"的宣称可以这样检验：用第三方实现（比如 Hugging Face Transformers 的标准实现）在 GPU 上重跑采样吞吐。如果优势大幅缩小甚至消失，"高效推理"的宣称就要加上"只在作者优化过的 Flax 加 TPU 实现上成立"这个限定。
-
-"CodeGemma 同级最优"的宣称可以这样检验：在公开评估框架里重跑 HumanEval、MBPP 和 HumanEval Infilling，用固定提示和固定种子，对比同期其他开源代码模型。如果 7B 指令版 v1.1 的领先落进误差范围里，或者 2B 的速度优势在真实 IDE 负载下消失，宣称就被反驳了。
-
-"7B 指令版是最好用的代码模型"的宣称可以这样检验：拿它做多行补全任务。如果分数仍然在 20% 出头，"最好用"就被反驳了，正确的说法是"最适合对话式代码生成，不适合补全"。
-
-长上下文能力的宣称目前是不可反驳的，因为报告根本没有测长上下文理解。需要先补一个长上下文回忆或推理任务，才能写出反驳它的观察。
-
-### 接下来看什么
-
-最值得先做的，是等 token 对照训练。用相同的 2T token、相同的数据配比，训一个 Griffin 模型和一个 Transformer 模型，报告 18 项基准的逐项分数和误差棒。判据很简单：如果平均分追平且 MMLU、GSM8K 的差距消失，Griffin 更数据高效的说法就升级为可信；如果差距还在，"性能相当"就要降级为"平均分相当、知识与推理任务落后"。
-
-其次是独立重跑 CodeGemma 的评估。在公开评估框架里，用固定提示和固定种子重跑 HumanEval、MBPP 和 HumanEval Infilling，对比同期开源代码模型，报告运行次数和方差。重点看两件事：7B 指令版 v1.1 的领先是不是在误差范围内，2B 的速度优势在 batch size 大于 1 时还剩多少。
-
-再往后看三件事：RecurrentGemma 的长上下文理解评估，不只是吞吐，要测它在长输入上的回忆和推理；CodeGemma 的消融，去掉中间填充和多文件打包，看分数掉多少；Griffin 论文本身的细节，RecurrentGemma 报告把架构定义完全推给了那篇论文，读它才能判断循环部分的真正创新点。
-
-最后是 9B 模型的后续。9B 是 2024 年 8 月才加进来的，它的数字来自修订版，不是 4 月 9 日的发布。后续有没有更大的 RecurrentGemma，或者 Griffin 架构有没有进 Gemini 主线，是判断这条路线有没有走下去的信号。
-
-### 声称的贡献和实际支持的贡献
-
-公告声称的贡献是 Gemma 家族的第一次扩展：开发者有了代码模型，研究者有了高效架构。文本本身支持的范围是：三个 CodeGemma 变体确实发布了，RecurrentGemma-2B 确实发布了，两个模型当天就能下载。
-
-CodeGemma 报告声称的贡献是"同级别最优的代码补全与生成，同时保留自然语言能力"。文本支持的范围要窄一些：预训练版的补全和生成确实强，2B 确实快；但"最优"只在作者选的对照组里成立，指令版的多行补全是短板，语言能力保留的逐项数字只在图里。
-
-RecurrentGemma 报告声称的贡献是"非 Transformer 架构达到 Gemma 的性能，同时推理更快"。文本支持的范围是：平均分确实接近，采样吞吐确实不随长度下降；但"性能相当"要加上短板项的限定，"更快"要加上实现与硬件的限定。
-
-清晰度方面，给 3 分（满分 5 分）。两份报告结构清楚，方法与测量条件写得比一般公告具体得多。作为技术文档，它们的不透明之处在于：没有超参、没有统计不确定性、架构细节外包给另一篇论文、关键数字有的只在图里。
-
----
-
-## I. 结论、结果与价值总览
-
-### 一句话结论
-
-作为一次发布，它可信地交付了两个开放模型：一个真实可用的快速代码补全模型，和一个平均分追平 Transformer、采样吞吐确实更高的循环架构模型；作为"性能相当""同级最优"的证据，它只在加了限定的条件下成立。
-
-### 核心结论
-
-1. **CodeGemma 2B 预训练版是真实可用的快速补全模型（置信度：高）。** 单行补全 78.41%、多行 51.44%，在 128-token 续写、batch size 为 1 的条件下比同级对手快将近一倍，数字台账里 C4、C5 两行有据可查。
-
-2. **CodeGemma 7B 指令版 v1.1 是全家代码生成最强的变体，但不适合补全（置信度：中）。** HumanEval 60.4%、MBPP 55.2%，是五个变体里最高的；但它的多行补全只有 23.66%，预训练版是 58.44%。报告没有解释这个落差。
-
-3. **RecurrentGemma-2B 平均分追平 Gemma-2B，但短板真实存在（置信度：中）。** 18 项平均分 44.6 对 44.9，只用 2T token 对 3T；但 MMLU 低 3.9 个百分点，GSM8K 低 4.3 个百分点。没有误差棒，无法判断这些差距里有多少是噪声。
-
-4. **RecurrentGemma-9B 只在 8 月修订版里，不属于 4 月 9 日的发布（置信度：高）。** 它的平均分 56.1 对 Gemma-7B 的 56.9，TriviaQA 高 7.1 个百分点，MMLU 低 3.8 个百分点。引用 9B 数字时必须注明版本。
-
-5. **吞吐优势真实，但要加实现与硬件的限定（置信度：中）。** 采样吞吐不随长度下降，9B 对 Gemma-7B 最高达两个数量级；但测量用的是作者优化过的 Flax 实现加专用核，单块 TPU，PyTorch 或 GPU 用户达不到。逐点数值只在图里，未核实。
-
-### 关键结果
-
-CodeGemma 的代码生成提升是确立的。7B 指令版 v1.1 的 HumanEval 是 60.4%，比基底 Gemma 7B 预训练版的 32.3% 高出一倍；MBPP 是 55.2%，比 44.4% 高 10.8 个百分点。2B 预训练版的 HumanEval 是 31.1%，比 Gemma 2B 的 22.0% 高 9.1 个百分点。
-
-CodeGemma 的补全速度优势是部分确立的。2B 预训练版在单行任务上总耗时 543 秒，多行 8479 秒，同级 DeepSeek Coder 是 990 秒和 13138 秒。但 7B 预训练版与 DeepSeek Coder 基本打平，"快将近一倍"只对 2B 成立。
-
-RecurrentGemma 的平均分追平是确立的，但要加短板限定。2B 平均 44.6 对 44.9，9B 平均 56.1 对 56.9。MMLU 和 GSM8K 的落后是确立的数字，但没有误差棒。
-
-人类评估的胜率是确立的，但结论是"没赢"。2B 指令版对 Mistral 7B 的指令遵循胜率 43.7%，低于 50%，和 Gemma-1.1-2B 指令版的 45.0% 基本相同；9B 指令版是 59.3%，赢了。
-
-吞吐的定性结论是确立的，定量逐点数值未核实。报告正文写明了提示处理约 4 万 token 每秒（2B）、约 1.2 万 token 每秒（9B），采样约 6000 token 每秒，Gemma 明显更慢。各长度下的逐点数值只在图 1 里。
-
-### 科学价值总评
-
-认知价值是中等的。RecurrentGemma 确认了循环加局部注意力可以追平 Transformer 这条路径，在两个尺寸上都成立，而且用更少的训练 token。CodeGemma 没有确认任何新认知，它只是把已知做法组合到位。
-
-方法价值是中等的。RecurrentGemma 留下了开源实现和可照搬的配方；CodeGemma 留下了中间填充、多文件打包和合成指令数据的具体做法。两者都没有公开训练数据和完整超参，复现要靠猜。
-
-边界价值是高的，这是这份精读记录最有价值的部分。它明确不证明：RecurrentGemma 的长上下文理解能力、9B 在 4 月 9 日的发布状态、CodeGemma 指令版的补全能力、任何数字的统计显著性。最容易误读的推论，是把"平均分追平"读成"处处一样好"，把"7B 指令版最强"读成"什么代码任务都最强"。
-
-启示价值在于，最便宜的决定性实验是等 token 对照训练：用相同的 2T token、相同的数据，训一个 Griffin 模型和一个 Transformer 模型，看平均分和短板项还差多少。这个实验成本不高，只需要训练算力，不需要新方法，信息量最大，直接裁决最承重的"更数据高效"这个说法。
-
-总体 verdict 是：这批工作值得被记住的，是两件具体的东西——一个真实可用的快速代码补全模型，和一个证明了非 Transformer 路线可行的开放基线。不值得被记住为"性能相当"或"同级最优"的榜单证据。
-
-### 适用边界
-
-不要用这批文档论证 RecurrentGemma 在所有任务上都等于 Gemma，不要用 9B 的数字论证 4 月 9 日发布了什么，不要用 7B 指令版论证补全能力，不要引用任何没有误差棒的基准差距为确立的胜负。
-
-可以引用的是发布事实（三个 CodeGemma 变体、RecurrentGemma-2B、Gemma 1.1、当天可用），以及带条件的数字：2B 的补全速度、7B 指令版 v1.1 的代码生成分数、RecurrentGemma 的平均分与短板项、采样吞吐的定性结论。引用吞吐数字时，须同时说明实现与硬件条件。
-
----
-
-## 未核实 / 未能核实
-
-**方法说明：** 此处的"未核实"指该项目无法对照 2026-11-23 抓取的原始页面核实，也无法对照直接抓取的官方文档核实。这不意味着该项目为假，仅意味着本次深度精读无法从它能读到的来源确立它。
-
-### 版本与日期：必须分开的三件事
-
-- **9B 不在 4 月 9 日发布之列。** DeepMind 官方 PDF（2024-04-09）和 arXiv v1（2024 年 4 月 11 日提交）都只有 RecurrentGemma-2B。9B 是 arXiv v2（2024 年 8 月 28 日修订）才加入的。本文件里所有 9B 的数字都标为 v2 新增。
-- **CodeGemma 技术报告晚于公告两个多月。** 报告 v1.0 的模型 2024 年 4 月 9 日发布，v1.1 于 5 月 3 日发布，但报告本身 2024 年 6 月 17 日才提交 arXiv（arXiv:2406.11409，v2 为 6 月 19 日）。公告当日的 CodeGemma 数字依据只有公告配图。
-- **Gemma-2B 平均分的两个版本不一致。** v1 报告表 2 的 Gemma-2B 平均是 44.9，v2 重述为 45.0；RecurrentGemma-2B 的 44.6 在两版里相同。差异未解决，可能是四舍五入或重算。本文件按 v1 的 44.9 引用，并在此注明。
-
-### 无法通过直接抓取核实的数字
-
-- 公告里的两张配图：CodeGemma 与同类模型的单行、多行补全对比表，以及 RecurrentGemma 与 Gemma 的最大采样吞吐曲线（2k token 提示、TPUv5e）。抓取到的页面文本里没有这两张图的数字，因此其内容未对照原始页面核实。
-- RecurrentGemma 报告图 1 的逐点吞吐数值：正文只给了约数（提示处理约 40K tokens/秒、采样约 6K tokens/秒），各序列长度下的具体数值只在图里，未核实。
-- CodeGemma 报告图 3（语言能力对比）的逐项分数只在图里，正文只有"比 Mistral 7B 高 7.2%、比 Llama-2 13B 高 19.1%"这两句总结，未核实逐项数字。
-- RecurrentGemma v2 表 5 里，9B 指令版安全胜率的 95% 置信区间 [57.1%, 62.6%] 与 2B 指令版的完全相同，而胜率本身不同（59.9% 对 59.8%）。按原文照录，疑似表格照抄，未核实。
-- 公告正文里"CodeGemma 训在 5000 亿 token 数据上"与报告 v1.0 的 500B 一致；但公告发布时 v1.1 尚未发布，1T token 的数字不在公告中。
-
-### 两份报告均未报告的内容
-
-- 任何学术基准的种子、运行次数、误差棒、置信区间（人类评估除外）、解码设置、评估框架版本、数据集版本。
-- 训练算力：硬件数量、训练时长、FLOPs。CodeGemma 的 TPUv5e 只出现在模型卡里，不在报告正文。
-- 优化器、学习率、batch size 等超参；CodeGemma 报告未写上下文长度。
-- CodeGemma 报告没有单独的局限一节；7B 指令版多行补全暴跌（58.44% → 20.05%）的原因未在报告中解释。
-- RecurrentGemma 报告没有展开 Griffin 架构本身的定义，全部推给 De 等人 2024 年的 Griffin 论文；长上下文理解任务没有测，只有吞吐。
-- 博客公告的短链接（`goo.gle` 形式的报告链接）没有打开核实，本文件不引用它；CodeGemma 报告的链接用的是 arXiv 页面。
-
-### 来源无法解决的开放问题
-
-- 等 token 对照下，Griffin 比 Transformer 到底高效多少？说不清，需要一次等 token、等数据的对照训练。
-- RecurrentGemma 在长上下文理解（而不只是生成速度）上表现如何？说不清，需要长上下文回忆或推理任务。
-- CodeGemma 的提升里，中间填充和多文件打包各占多少？说不清，需要消融。
-- 7B 指令版为什么多行补全暴跌？说不清，需要报告没有做的分析。
-- 9B 模型的训练细节（除 token 数和超参表外）与 2B 是否完全相同？v2 没有单独说明，说不清。
+**版本复核入口。** 固定 PDF 页码优先于会更新的产品页。原件 SHA-256（便于验证读的是哪一版）：CodeGemma v2 `c55186d8c7d7801b2b256fb448db202e4e89e58751ef1514f18d475914834f2e`；Recurrent 当日 PDF `02e4ebe3e8aaee3c00568cf44638c1e3d352df1f4e716d7aec4d2809aa247f5f`；Recurrent v1 `2a5631505f855c781f334d3d5c17f6209b581d1b077a0190cddc6a9bf18a3d7f`；Recurrent v2 `28040c8eacaf37993566a984ae56e29d40f15663e641844d8860b61007188d63`；Griffin v1 `e44b4e15e9a9f966621e0f40bf7abde7525a2beb1638c2e09940a24a5f6e51a9`。公开重算只读取文本/图元、静态参数配置及 benchmark 数据记录，与重跑原团队训练、生成或安全评估无关。
