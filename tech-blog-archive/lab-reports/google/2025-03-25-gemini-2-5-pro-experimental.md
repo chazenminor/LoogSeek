@@ -1,255 +1,231 @@
 # Gemini 2.5: Our newest Gemini model with thinking / 发布 Gemini 2.5：会“思考”的最新 Gemini 模型
 
-> ID：MK-20261123-LR-463 · 版本：v2.3 · 创建：2026-11-23 · 更新：2026-11-23
-> 状态：草稿（深度精读，原始资料读于 2026-11-23）
-> 日期：2025-03-25 · 总索引第 69 项
-> 官方链接：Google DeepMind 博客 https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-model-thinking-updates-march-2025/ · 无 arXiv 版随本篇发布（见未核实清单）
-> 相关：MK-20261123-EM-002（精读工具） · 总索引第 69 项
-> 一句话定性：一篇发布博文，不是研究论文——它宣布 Gemini 第一次把“思考”做进主力模型，并给出三个可在正文里核对的硬数字（Humanity's Last Exam 18.8%、SWE-Bench Verified 63.8%、100 万 token 上下文）；其余基准分数只在图里，关于“思考”到底怎么实现的，博客几乎什么都没说。
+- **稳定 ID**：MK-20261123-LR-463
+- **阅读对象**：2025-03-25 Google DeepMind 的 [Gemini 2.5 Pro Experimental 首发](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-model-thinking-updates-march-2025/)，署名 Koray Kavukcuoglu；原性能图所用 AI Studio API 型号是 `gemini-2.5-pro-exp-03-25`。不混入后来的 I/O Preview。
+- **材料范围**：逐读 Google 原文、修订后总表及小图，核对 Arena 发布时原图与维护者历史汇总，交叉验证数学、事实问答、通用编程和视觉聚合；讨论公开方法与未披露条件。不下载题目或代码执行轨迹、不运行模型，不展开安全或双用评测任务。
+- **一句话**：这次实验版在**同一张首发图里**同时展示了强推理和明显的口径依赖。其可信结论是一些发布运行的工作点；“首发时最强”不是一个能够跨任务、跨版本、跨框架使用的单值。
 
-> 方法说明：原始资料于 2026-11-23 通读。Google DeepMind 博客全文已读（正文约 600 词，另有一张基准对比表图与一张三类基准的柱状图）。博客页面显示发布日期 2025-03-25，与总索引一致；页面同时标注“Last updated March 26”（3 月 26 日更新，新增 MRCR 评估），元数据另显示更新于 2025-03-28，见未核实清单。博客没有署名作者行，正文以 Google DeepMind 团队口吻写成。2025 年 7 月才出的 Gemini 2.5 技术报告（arXiv:2507.06261）是另一份后出的文档，不是本篇的来源，本文件不引用它的数字，只在相关处提一句它的存在。本文件不围绕 RSI（递归自我改进）或实验 harness（实验台架）展开；目的是前沿技术分享本身。
+## 1｜比正文里的三个数字更重要的是，图脚告诉你它们不属于同一协议
 
----
+Google 正文显眼地写出 **HLE 无工具 18.8%**、**SWE-bench Verified 63.8%** 和 **1M token 上下文**。只把三项抄出来，会错过图上真正能检验的事：
 
-## 一、背景与问题
+- **数学和科学的单次协议强，领先幅度各不相同。** GPQA Diamond **84.0%** 对公开比较中另一最高单次 **80.2%**，高 **3.8 个百分点**；AIME 2025 **86.7%** 对 o3-mini high **86.5%**，只高 **0.2 个百分点**。如果切换到有并行/投票的另一个协议，图上就有高于这两个 Gemini 值的点。这不是与单次领先矛盾，而是问题变了。
+- **不同编码评测中方向会变。** Aider Polyglot 报整文件/差分两值 **74.0/68.6%**；LiveCodeBench v5 **70.4%** 低于图上 o3-mini high **74.1%**；SWE Verified 的 **63.8%** 是多条候选轨迹、模型重评后产出的系统分，不是等成本裸模型答一次。Anthropic 原图同一型号的普通/定制框架为 **62.3/70.3%**，也显示框架条件对解释高低有多关键。
+- **“窗口够大”与“窗口里能做什么”是两件事。** 3 月 26 日加到同一页的 MRCR 报 **94.5%（128K 累积汇总）**、**83.1%（1M 点值）**，这不能被减成“扩大到 1M 使精度恰好掉 11.4 点”，更不能包办真实长文件推理。
+- **Arena 的首发表原图有精确依据。** 维护方图写 **1443、2,540 票**，比图中 Grok-3 的 1404 高 **39 点**，不是“赢了 39%”。维护方后来开放的同日 Text/overall 历史切片能核回若干对照行，却没有这条 Gemini 行；该缺口不是反证，须保留两份证据身份。
 
-### “思考”这条线走到哪了
+来源：[Google 完整原图及图脚](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif)、[三组推理小图](https://storage.googleapis.com/gweb-uniblog-publish-prod/images/final_2.5_blog_1.width-1200.format-webp.webp)、[首发正文](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-model-thinking-updates-march-2025/)；[Anthropic 原始 SWE 对照图](https://assets.claude.com/08bba4487fb5ac1ba52540ee656d7e4da10ca1be.png?fit=max&fm=webp&q=70&w=2560)；[Arena 发布原帖](https://x.com/arena/status/1904581128746656099)、[当日原图](https://pbs.twimg.com/media/Gm5tt6EagAAcDOU?format=jpg&name=large)及[历史数据说明](https://arena.ai/blog/arena-leaderboard-dataset)。
 
-博客把 Gemini 2.5 放在一条明确的技术谱系里。Google 很早就探索让 AI 推理的方法，博客点名的两条路是强化学习（reinforcement learning）与思维链提示（chain-of-thought prompting）。2024 年 12 月，Google 推出了第一个思考模型 Gemini 2.0 Flash Thinking（总索引第 45 项，另有专篇）——那是一个实验性质的思考模型。
+### 1.1 版本表：相同日期后缀不等于相同二进制快照
 
-Gemini 2.5 的定位是把“思考”从实验品变成主力路线。博客的原话是，2.5 系列的模型都是思考模型（thinking models），能在回答之前先推理想考，从而提升表现与准确度。往后，Google 要把思考能力直接建进所有模型里，让它们处理更复杂的问题、支撑更强的上下文感知智能体（context-aware agents）。
+| 时间和来源 | 名称 / 范围 | 正确归档方式 |
+| --- | --- | --- |
+| 2025-03-25，首发正文、原图和 Gemini API 日志 | `gemini-2.5-pro-exp-03-25`，公开实验版，思考默认开启；当时 AI Studio 和 Gemini Advanced 面向的入口不同，Vertex AI 仍写将推出 | 本文主对象；图中 Gemini 分数系 AI Studio API 默认采样，不是 Gemini App 各种产品工作流都得同分 |
+| 2025-03-26，原页公开说明的修订 | 给首发对象的对照表增加 MRCR；网页结构化修改元数据另标 3 月 28 日 | 保存两种日期：前者为可见修订说明，后者为网页记录的另一维护时间，不能倒推每项仍在 25 日的原图 |
+| 2025-04-04，公开预览与计费更新 | `gemini-2.5-pro-preview-03-25` 是启用计费的公开预览，与仍可用的免费实验端点并列 | 不能以同一日期后缀证明部署逐字节相同；只注明报道的 API 对象和使用日期 |
+| 2025-05-06，发布 I/O 编程更新 | `gemini-2.5-pro-preview-05-06`；Gemini API 公告说明旧 `preview-03-25` 会指到此更新 | I/O 是另一条版本记录，不把它的 Aider/网页榜分数回写早期实验版 |
+| 2025-06-05/17/26，后续预览与稳定版 | 06-05 新预览加入更多思考预算控制，06-17 稳定 `gemini-2.5-pro`；Gemini API 06-26 明记实验端点关闭、早先预览跳转至稳定版 | 历史名称并非切换后能复测的固定权重；Vertex 有自己的迁移日期（发布说明称 06-19 生效） |
+| 2025-07-07，家族技术报告 v1 | `arXiv:2507.06261v1`，报告更后的 2.5 系列评测，论文亦有后续修订 | 可解读家族机制与新评测口径，不是 3 月首发的附录或内部训练日志 |
 
-### 博客怎么定义“推理”
+原文：[3 月发布](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-model-thinking-updates-march-2025/)；[Gemini API 历史日志](https://ai.google.dev/gemini-api/docs/changelog#03-25-2025)；[4 月 Preview 声明](https://blog.google/products-and-platforms/products/gemini/gemini-preview-model-billing-update/)；[5 月 API 日志](https://ai.google.dev/gemini-api/docs/changelog#05-06-2025)、[I/O 回顾](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/google-gemini-updates-io-2025/)；[6 月预览](https://blog.google/products-and-platforms/products/gemini/gemini-2-5-pro-latest-preview/)、[Gemini API 演进](https://ai.google.dev/gemini-api/docs/changelog#06-26-2025)、[Vertex 独立日志](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/release-notes)；[技术报告版本史](https://arxiv.org/abs/2507.06261)。以上只是历史记录，不把当时渠道或模型 ID 写成当前可调用的服务。
 
-博客给“推理”（reasoning）下了一个操作性的定义：不只是分类与预测，而是分析信息、得出逻辑结论、结合上下文与细微差别、做出知情决策的能力。这个定义值得记下来，因为它就是博客对“思考”这个词的全部解释——后面没有任何机制层面的展开。
+### 1.2 “Thinking”在这篇公告中能检测到什么？
 
-### 这篇博文要回答的问题
+作者说这是由增强后的基座与更好的后训练共同取得的能力，并把 “thinking” 用来描述模型在作答前进行推理的行为；这不是谷歌首次公开思考模型，正文回顾了 **Gemini 2.0 Flash Thinking**。3 月 API 的可检测属性是**该实验版本默认一直启用思考**，不是用户已获得后来可调的预算、也不是单靠输出中的解释就能观察内部推理是否忠实。正文和图没有基座/后训练的消融研究，不足以从得分差归因给强化学习、提示中的链式推理、物料差异或更多推理算量之一。7 月报告可以说明该家族更后来描述的训练和思考方式，不能填补这个 03-25 对象的未披露参数。[首发 Introducing 部分](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-model-thinking-updates-march-2025/)；[3 月 API 记录](https://ai.google.dev/gemini-api/docs/changelog#03-25-2025)；[家族报告 §2.5](https://arxiv.org/html/2507.06261v1#S2.SS5)。
 
-一句话：Gemini 2.5 Pro Experimental 作为第一个会“思考”的 2.5 模型，到底有多强、强在哪、什么时候能用？
+## 2｜完整读原图：用脚注给同一张表拆成若干可比单元
 
-这个问题为什么值得问，分两个层面。对实践层面，2024 年底到 2025 年初，OpenAI 的 o 系列与 Anthropic 的 Claude 3.7 Sonnet 都把“推理模型”变成了前沿竞争的主战场；Google 需要证明自己的主力模型也能在推理上领先，而不是只有一个实验版的 Flash Thinking。对 Google 自身层面，这是 Gemini 路线的一个转折点：思考能力不再是一个单独的实验分支，而是所有模型都要内置的默认能力。
+下表保留原图的百分数和明确的缺项，不用后来榜单补空，也不对无模态支持给零分。括号内另列多次策略的显示值；不是右边同一模型在相同成本下的性能。列名上 Claude 和 Grok 带了思考限定，但细行以图脚为准。
 
-为什么是现在？博客没有明说技术上的 blocker，只给了方向性的回答：把“显著增强的基础模型”（significantly enhanced base model）与“改进的后训练”（improved post-training）结合起来，达到了新的性能水平。换句话说，博客把可行性归因于基础模型与后训练的合力，但没有给出任何架构、数据或训练细节来支撑这个归因。
+| 评估与设置 | 2.5 Pro Exp | o3-mini high | GPT-4.5 | Claude 3.7 Sonnet | Grok 3 Beta | DeepSeek R1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| HLE 无工具 | 18.8 | 14.0（仅文本） | 6.4 | 8.9 | — | 8.6（仅文本） |
+| GPQA Diamond 单次（多次） | 84.0 | 79.7 | 71.4 | 78.2（84.8） | 80.2（84.6） | 71.5 |
+| AIME 2025 单次（多次） | 86.7 | 86.5 | — | 49.5 | 77.3（93.3） | 70.0 |
+| AIME 2024 单次（多次） | 92.0 | 87.3 | 36.7 | 61.3（80.0） | 83.9（93.3） | 79.8 |
+| LiveCodeBench v5 单次（多次） | 70.4 | 74.1 | — | — | 70.6（79.4） | 64.3 |
+| Aider Polyglot | 74.0 / 68.6（整文件/差分） | 60.4（差分） | 44.9（差分） | 64.9（差分） | — | 56.9（差分） |
+| SWE-bench Verified | 63.8 | 49.3 | 38.0 | 70.3 | — | 49.2 |
+| SimpleQA | 52.9 | 13.8 | 62.5 | — | 43.6 | 30.1 |
+| MMMU 单次（多次） | 81.7 | 无多模态支持 | 74.4 | 75.0 | 76.0（78.0） | 无多模态支持 |
+| Vibe-Eval | 69.4 | 无多模态支持 | — | — | — | 无多模态支持 |
+| MRCR 128K 累积 / 1M 点值 | 94.5 / 83.1 | 61.4 / — | 64.0 / — | — | — | — |
+| Global MMLU (Lite) | 89.8 | — | — | — | — | — |
 
-### 这是一篇什么样的文档
+[Google 原始 GIF 表与 Methodology](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif)；[单次/多次显示的原小图](https://storage.googleapis.com/gweb-uniblog-publish-prod/images/final_2.5_blog_1.width-1200.format-webp.webp)。四条原图说明改变了怎么读这些数字：
 
-这不是论文，不是技术报告，甚至不是模型卡，而是一次产品发布：Google DeepMind 博客上的一篇发布博文。它没有实验设计、没有对照、没有可复现的方法，只有一组宣称、三个可核实的数字（见第三节与数字台账），以及一张基准对比表图。
+1. **Gemini 列的默认设置**：AI Studio 的确切 ID 和默认采样，通常是 pass@1，没有投票或并行挑选；在较小基准上多轮独立试验取平均以减方差。因此 pass@1 不表示发布团队总共只对每题调用一次；它说的是每个被评分的单次回答没有经过同一题的多样本挑选。SWE 的定制设置是明确的例外，详见 §4。
+2. **其他列不是谷歌在同一镜像内重跑**。作者混用发布方自报和公开榜单（HLE、AIME 2025、LiveCodeBench、Aider）。Grok 图内多次结果是 **64 样本多数投票**；Claude 的较高结果是有额外并行测试时计算的内部评分，不能假设也是同一个投票方法或相同预算。
+3. **同一列的推理设定没有统一常数**。全表脚注列出 Claude 在 GPQA/AIME 2024/MMMU 为扩展思考 64K、Aider 为 32K、HLE 为 16K，其余按可得结果；Grok SimpleQA 是图脚明确说的非扩展例外。AIME 2025 的小图却把 Claude **49.5** 下方标成 64K extended，而全表脚注没有把 AIME 2025 放在 64K 的明列项。这是同页标签不齐。在未核到该行原始运行配置前，不能替作者选定解释或把 49.5 当确证的等预算对照。
+4. **星号随行而不是随模型**。HLE 的 o3-mini 和 DeepSeek 值注明仅文本；无工具限定也属于这行，不应传播成“所有评估完全无工具”。图中空白不是做错，图脚在本次语境下的“无多模态”也不是这些厂商以后所有模型的属性。
 
-首发模型是 Gemini 2.5 Pro Experimental（实验版）。博客反复强调它是“实验版”（experimental），这是一个需要分清的限定：它是 2.5 Pro 的第一个公开版本，不是正式版。后续的正式版、定价与 Vertex AI 上线都在“未来几周”。
+## 3｜推理与事实性：分数小数位比样本粒度更细时，别造出做对的题数
 
----
+### 3.1 GPQA 与 AIME：单次领先依条件成立
 
-## 二、方法与设计
+GPQA 原论文有 448 道专家撰写的多选题，其中 **Diamond 198 道**是门槛更严的子集。这里谈的是测试上判定正确的比例，不是对实验或实际科研的端到端证明。用 198 道一题一次、全等权的二元网格核对，最接近 **84.0%** 的两个值是 `166/198=83.838…%` 与 `167/198=84.343…%`，一位小数为 **83.8% 与 84.3%**。所以 **84.0% 不是这套简单网格上的整数通过数**。Google 图脚已告知小基准可以重复试验取几轮平均，且未给每个项目真正纳入和重复的矩阵；现象与平均方式相容，但反推不出做了多少轮、哪道题成功。GPQA 列的单次 84.0 比下一位 Grok 的 80.2 高 3.8 点；多次策略中，Claude **84.8**、Grok **84.6** 的点都高于 84.0，但没有自己的等成本 Gemini 多次对照。[GPQA 原论文 Diamond 小节](https://arxiv.org/pdf/2311.12022#page=7)；[Google 原图](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif)。
 
-### 博客对“思考”机制说了什么
+AIME 2025 在 MAA 的确是两份各 15 题的竞赛（AIME I 与 II）；Google 后来的技术报告也说明其 AIME 2025 评测为 **30 题**。若假设首发对比每题都只交一份二元评分，Gemini **86.7%** 恰好可由 **26/30** 舍入；o3-mini 的 **86.5%** 不在此网格，AIME 2024 Gemini **92.0%** 同样不在单轮 30 题网格。一个数能除回整数不是版本证据，也不应只给其中一个模型填「做对 26 题」而给其他模型填虚构精确次数。AIME 2025 的 **+0.2 点** 小于 30 题的一题权重（3.33 点），原图没有题级配对、一个统一部署或方差信息。最稳妥的是说两份公开单次统计**很接近**，另一个栈把 Grok 的 77.3 经多次协议报到 93.3，不能用来宣称同预算或同协议的名次。[MAA 2025 指定两套竞赛的原始记录](https://maa.org/news/aime-thresholds-are-available/)；[MAA 题量说明](https://maa.org/maa-invitational-competitions/)；[7 月报告的评测定义 Table 11](https://arxiv.org/html/2507.06261v1#S8.SS1)；[首发两幅图](https://storage.googleapis.com/gweb-uniblog-publish-prod/images/final_2.5_blog_1.width-1200.format-webp.webp)。
 
-很少。博客关于思考机制的全部内容可以浓缩成三句话。
+一个容易忽略的统计区分是：假定一个测试有 `N` 题，重复 `R` 次按相同规则逐份评分，然后平均每轮分数，得到的是对一次典型回答的估计。每题生成 `R` 个回答后再投票、挑一个候选，才是另一种多次策略。两种做法都可能令表格出现小数，但只有后者消耗额外计算来**帮助该条最终交付**。在没有配对数据时，也不能用“大约 N×R 个判定”就假定有 N×R 道独立题来做显著性检验。
 
-第一，2.5 系列的模型是思考模型，能在回应之前先推理想考（reasoning through their thoughts before responding），从而提升表现与准确度。
+### 3.2 HLE 与 SimpleQA：18.8 不能压过所有事实性指标
 
-第二，实现路径是“显著增强的基础模型”加“改进的后训练”。博客没有说明基础模型增强了什么，也没有说明后训练改进了什么——没有提强化学习的具体做法、没有提数据、没有提思维链是内生的还是提示驱动的。
+HLE 当年是有答案可核的广领域困难考试，既有文本问题也有配图问题。2025 年 2 月 arXiv **v5** 写公开 **2,700** 道；4 月 **v6** 的摘要改为 **2,500**。这两个是各时点论文陈述，不是 Google 3 月这个运行实际选用分母的确认。3 月图没给具体提交版本、模态拆分后的题量或裁判协议完整参数。把 18.8% 乘今天的 2,500 得 470 只是乘法，**不是核实了该运行做对 470 道**。图中还混入标星的文本子集成绩，所以“18.8−14.0=+4.8 点”只是图片两格显示值相减，不能解成匹配同一输入的模型优势。它的“无工具”有价值：这不是检索助手成功率；它更不能代表解答或真实验证开放研究问题的能力。[3 月网页 HLE 说明](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-model-thinking-updates-march-2025/)；[HLE 论文 v5](https://arxiv.org/html/2501.14249v5)；[HLE 论文 v6](https://arxiv.org/html/2501.14249v6)。
 
-第三，思考能力今后会直接建进所有模型里。这是一个路线宣称，不是技术描述。
+SimpleQA 则是短事实问答。发布图 Gemini **52.9**、GPT-4.5 **62.5**，相差 **−9.6 点**。这足以反驳“发布图的各项正确率都第一”。但 100−52.9 的 47.1 点**并不是幻觉率**：原始任务把回答评为正确、错误或不尝试，两个非正确类别若没披露就不能互换。一个模型可能因为谨慎而不作答，一款模型也可能回答得多但错误更多。要比较可靠性需看准确率与拒答/覆盖的联合分布、再看裁判有没有惩罚等价表述，而不是拿一个百分比反推出模型倾向。[SimpleQA 作者定义](https://openai.com/index/introducing-simpleqa/)；[Google 图](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif)。
 
-### 博客对“思考”机制没说什么
+## 4｜编程三项，分别在测生成、编辑和工作流
 
-没有说的东西比说了的更多，值得逐条记下来，因为它们决定了这篇博文的证据天花板。
+### 4.1 LiveCodeBench 和 Aider：同叫“代码”，成功条件不是一种
 
-没有架构信息：参数量、模型结构、混合专家还是稠密模型，一概未提。没有训练信息：训练数据、算力、训练时长，一概未提。没有“思考”本身的操作化定义：思考过程是显式的思维链还是隐式的内部推理、思考的 token 预算是多少、用户能不能看到或控制思考过程，博客一概没说。没有评估方法：基准的评估条件、提示模板、采样设置、对照模型的版本，一概未提。没有安全与局限部分：整篇博客没有“局限”一节，没有提任何已知弱点、失败模式或安全评估。
+LiveCodeBench v5 是即时生成可执行解答的测试。Google 图脚给 [官方排行榜](https://livecodebench.github.io/leaderboard.html)上的时间过滤 **2024-10-01 至 2025-02-01**；不能把 70.4 放到当前榜里的所有时间切片。该点比同图 o3-mini high 低 **3.7 点**，比 Grok 单次低 **0.2 点**；Grok 多次为 **79.4**，不能混成统一的“编程名次”。测试通过评价不等于从大仓库找出该改什么，时间划窗也不证明任何模型的评估题都绝对没见过。7 月报告取了一个不同日期窗（下面会回到这个区别）。
 
-### 可用性与发布状态
+Aider Polyglot 反过来是已有代码的编辑任务，输出格式会决定补丁能否被解析及应用。对这款 Gemini，原图同列 **整文件 74.0、差分 68.6**，相差 **5.4 点**。要与同图 Claude 3.7 Sonnet 差分的 **64.9** 比较，至少要选 Gemini 差分显示值 **68.6**，于是差 **3.7 点**，不是用整文件的 **74.0** 算 **9.1 点**。这只能去掉一个可见混杂；工具具体如何处理候选、交互轮数和请求形式未必相同。同样，若直接以 225 道的一轮整数通过数做网格，两格 **74.0、68.6 都不匹配**。它们可以来自平均或不同协议，没有 Google 此表的精确 Aider 分母。[Google 表中格式标注](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif)。
 
-发布当天，Gemini 2.5 Pro Experimental 已在 Google AI Studio 与 Gemini 应用（Gemini Advanced 用户）上线，Vertex AI 上线时间是“即将推出”（coming soon）。定价也在“未来几周”公布，届时用户可以用更高的速率限制做规模化生产使用。
+[Aider 作者后来公布的记录](https://aider.chat/docs/leaderboards/)独立给出一个口径明确的对照：**2025-04-12** 的 `gemini-2.5-pro-preview-03-25`，`diff-fenced`，225 道普通编辑题；第一轮 **92/225=40.89%**，最多两轮的累计成功 **164/225=72.89%**，净多 **72 道**，原表还把输出格式合格率单列为 **92.4%**。这是 **April 的 Preview ID**，不是 3 月 Exp ID。72.9 是两轮之后的评测状态，不是 72.9% 的首答就正确，更不该拿它替换 3 月原图的 68.6 或当作“72.9 单次”。这里仅核作者公布的汇总，没有读取任务文本、运行记录或代码输出。
 
-博客发布后做过一次更新：3 月 26 日新增了 MRCR（Multi Round Coreference Resolution，多轮共指消解）评估。更新的分数只在基准对比表图里，正文没有数字，见未核实清单。
+### 4.2 SWE-bench Verified：取哪一个 Claude 基线，Gemini 的表面符号都会变
 
----
+[SWE-bench Verified 的原发布](https://openai.com/index/introducing-swe-bench-verified/)从软件仓库任务经人工筛选出 **500 条**更可核验的项；通过的对象是代码修改能满足测试，不是输出解释听起来合理。模型作为部件，要通过代理框架提供的环境与反馈完成修改；框架选择的候选、执行预算和超时等都能改变最后得分。图脚明确说不同机构的 SWE 结果取各家自报，框架与基础设施可能不同；Google 的做法包含**产生多个候选轨迹，再由模型判断重评，提交选出的结果**。所以 63.8 可以是一题只计一个最终成败的流程得分，却不是逐题只生成一次的 pass@1。没有披露候选数、匹配的纯单次设定或当时耗时报表，不能反算单次模型成功概率。
 
-## 三、主要发现
+将表上的几个静态点放在一起，问题更清楚：
 
-### 推理：在数学与科学基准上领先
+| 有出处的显示值 | 分数 | 与 Google 63.8 的表面差 |
+| --- | ---: | ---: |
+| Google Gemini Exp（定制框架、多轨迹与重评） | 63.8% | — |
+| Anthropic Claude 3.7 Sonnet（原图普通柱） | 62.3% | Gemini +1.5 点 |
+| Anthropic 同名 Claude（原图定制框架） | 70.3% | Gemini −6.5 点 |
 
-博客称，2.5 Pro 在一系列需要高级推理的基准上达到最先进水平。在不使用会增加成本的测试时技术（如多数投票，majority voting）的条件下，它在数学与科学基准上领先，点名的两个基准是 GPQA 与 AIME 2025。
+Anthropic 原测试图内**同名模型**的两条件差 8.0 点，大于这里两种跨厂差的绝对值；这是比较口径敏感的实证，不等价于能将 Claude 的 70.3−62.3 全部剥离成“一个固定框架加了 8 分”。与不同公开条件比较，排名符号可以翻转。也不能从 Google 报的 63.8 确定恰有 **319/500** 道被解出：它在完整 500 的一轮网格相容，不保证全都采用；另一个官方公告 [GPT-4.1](https://openai.com/index/gpt-4-1/)的 SWE 注明其基础设施未运行 23/500 就是现实反例。那 477 的样本不是 Google 这次的实际分母。要隔离模型差，应尽量同一题集、同场环境、同代理与最终采样/重评预算，记录无法运行、未成功与做对，另外报告每条通过交付的平均成本。当前公开值不是这个对照。[Google 原图脚注](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif)；[Anthropic 发布](https://www.anthropic.com/news/claude-3-7-sonnet)及[原始柱图](https://assets.claude.com/08bba4487fb5ac1ba52540ee656d7e4da10ca1be.png?fit=max&fm=webp&q=70&w=2560)。
 
-正文里唯一一个推理基准的具体分数是 Humanity's Last Exam（人类最后考试，一个由数百名领域专家设计、旨在捕捉人类知识与推理前沿的数据集）：在不使用工具的条件下，2.5 Pro 得分 18.8%，博客称这是各模型中的最先进水平（state-of-the-art）。
+“单行提示生成可执行小游戏”是不同形式的证据。它说明存在可展示的输出，不告诉我们尝试了几次、是否经单独挑选、一组随机需求是否都有同样交付成功率，更不是应用代码维护性、任务完成时间或覆盖全开发生命周期的数学结论。[首发 Advanced coding 演示](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-model-thinking-updates-march-2025/)。
 
-其余的推理基准分数——包括 GPQA 与 AIME 2025 的具体分数、以及与哪些对照模型的对比——只在博客的基准对比表图里，正文没有数字。按本工具的规则，只在图里的数字不印，此处只记录宣称本身，不转述图中的分数。
+## 5｜Arena：能复得首发约 40 分领先，也能验证后来历史导出有缺口
 
-### 编程：SWE-Bench Verified 63.8%
+### 5.1 用发布者原图，不用后来排行榜回忆发布日
 
-博客称，Gemini 2.5 相对 2.0 在编程上实现了大幅跃升，在创建视觉上吸引人的网页应用与智能体编程应用、以及代码转换与编辑方面表现出色。
+Arena（当时 LMArena）在 [2025-03-25 原帖](https://x.com/arena/status/1904581128746656099)宣布此前匿名评测的 `nebula` 是 Gemini 2.5 Pro；[公开帖嵌入](https://publish.twitter.com/oembed?url=https%3A%2F%2Ftwitter.com%2Flmarena_ai%2Fstatus%2F1904581128746656099&omit_script=true)记的是约 +40 点。[同帖原图](https://pbs.twimg.com/media/Gm5tt6EagAAcDOU?format=jpg&name=large)首行标的是 **Gemini-2.5-Pro-Exp-03-25，1443，95% 区间 +8/−13，2,540 票**。同图较近的对照是 Grok-3-Preview-02-24 **1404、10,398 票**，GPT-4.5-Preview **1398、10,615 票**。读数即可得到：
 
-正文里唯一一个编程基准的具体分数是 SWE-Bench Verified（智能体编程评估的行业标准）：在使用自定义智能体设置（custom agent setup）的条件下，2.5 Pro 得分 63.8%。
+| 同一发布原图对照 | 两评分点 | 读者复算 |
+| --- | --- | ---: |
+| 相对 Grok-3-Preview-02-24 | 1443 对 1404 | **+39** Arena 点 |
+| 相对 GPT-4.5-Preview | 1443 对 1398 | **+45** Arena 点 |
+| 相对图中 Gemini 2.0 Pro Exp 02-05 | 1443 对 1380 | **+63** Arena 点 |
 
-需要留意这个分数的条件：它是“自定义智能体设置”下的分数，不是模型单次作答的分数。博客没有给出单次作答的分数，也没有给出同设置下 2.0 或其他对照模型的分数，见未核实清单。
+因此“约 40”有明确参照，接近相对当时更近的一款，不是相对原 Gemini 2.0 的增幅，也不是 +40% 胜率。首行的图示 95% 范围由显示边界可读成约 **[1430, 1451]**，仍是该评分系统的估计；图上给的是各模型进入计分的汇总票数，不是 2,540 场 Gemini 对 Grok 的成对投票。实际对局如何匹配、任务混合、时间窗口、用户评价偏好与样式都会影响评分。Arena 的公开方法/版本史还说明自 2024 年起使用 **Bradley–Terry** 体系；“Elo 点”在发布中常作俗称，不能把它直接乘除成解题百分比。人类偏好维度第一的上下文也不能替代上节 SimpleQA 可靠性结果。[Arena 维护方数据说明](https://arena.ai/blog/arena-leaderboard-dataset)、[方法变更记录](https://arena.ai/company/leaderboard-changelog)。
 
-博客还给了一个演示：2.5 Pro 可以根据一行提示生成可执行代码，做出一个视频游戏。这个演示是定性展示，没有附带可核实的数字。
+### 5.2 同日导出为什么没法充当这张图的完整再现？
 
-### 人类偏好：LMArena 第一名
+维护方后来发布 [Arena 历史评分数据](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8e9e86d276a5d1c4cce4e28798bf0d486053e2af)。本稿在其公开数据服务器只按 `config=text / split=full / category=overall / leaderboard_publish_date=2025-03-25` 过滤模型级汇总，查了 **100+79=179/179 行**、179 个不同名字。没有 `gemini-2.5-pro-exp-03-25`，按 `gemini.*2[.-]5.*pro` 及 `nebula` 查同样未找到；3 月 26 与 30 日相同切片也分别核了全部 **180、181** 行，仍没有这个标签。不是只截头 100 行造成的漏查。与此同时，能独立核验原图的几条评分锚：
 
-博客称，2.5 Pro 在 LMArena 排行榜（衡量人类偏好的排行榜）上首发即排名第一，且领先优势“显著”（by a significant margin）。领先幅度具体是多少，博客正文没有给数字，排行榜分数只在基准对比表图里，未核实。
+| 条目 | 发布原图：评分 / 票 | 3 月 25 日历史汇总：评分 / 票 |
+| --- | --- | --- |
+| Grok-3-Preview-02-24 | 1404 / 10,398 | 1403.61146 / 10,398 |
+| GPT-4.5-Preview | 1398 / 10,615 | 1398.19304 / 10,615 |
+| DeepSeek-R1 | 1360 / 12,772 | 1359.55062 / 12,772 |
+| Gemini 2.0 Flash 001 | 1355 / 18,327 | 1354.65645 / 18,327 |
 
-### 长上下文与多模态：100 万 token，200 万即将推出
+四条共通记录的票数一致，评分至原图精度皆吻合。这使 original figure 与后来导出跨见证的相符位置清楚，也正好暴露了**缺行并非分数低了**。历史导出的发布时间字段只有日期，导出范围、预览评测的纳入、展示时间是否与原图完全同口径，官方数据步骤没有给本文足以解释缺口的记录。不能用该切片站内第一 Grok 倒推出“谷歌首发没登顶”，也不能把原图 1443 补入下载表伪装为导出的数据。报告用两条证据各自能验证的内容，没有下载任何投票事件或聊天。核查时上游仓库指纹见 [该编号入口](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8e9e86d276a5d1c4cce4e28798bf0d486053e2af)，服务返回的原两页摘要指纹在文末；主分支编号不是服务响应的可独立验证版本指纹。
 
-博客称，Gemini 2.5 延续了 Gemini 模型的优点：原生多模态与长上下文窗口。2.5 Pro 发布时自带 100 万 token 的上下文窗口，200 万 token 即将推出。
+## 6｜长上下文：128K 累积与 1M 点值，不是同一曲线的两个等义点
 
-它能理解的数据类型包括文本、音频、图像、视频乃至整个代码仓库。博客称，随着上下文窗口的扩大，模型在处理海量数据集与复杂问题时的表现“比前几代更强”，但没有给出任何可核实的数字来支撑这个说法。
+### 6.1 先看 3 月为何需要修订，再问它问了什么
 
----
+首发宣称当时可装入 **1M token**，把 2M 写成 **coming soon**，没有宣称首发已经实装 2M。原媒体还说支持文本、音频、图像、视频；这是输入能力和窗口边界，遇到多模态数量不同的组合时不保证所有模态同样有效。3 月 26 日新增的 MRCR 是有设计条件的长文本项目：原图写 **128K average**，图脚明确**累积**，作可比的汇总；1M 写 **pointwise**，是到 full length 那个设置的单点运行。它不是把每个 128K 测例扩到 1M 再逐题测对照的证据。[首发正文与 3 月修订说明](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-model-thinking-updates-march-2025/)；[图脚 MRCR 口径](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif)。
 
-## 四、作者的结论与局限
+在原图 **同一 128K 汇总行**内，Gemini 94.5、o3-mini 61.4、GPT-4.5 64.0，算术差 **+33.1、+30.5 个百分点**，精确到所给每格一位小数。没有两款对照的 1M 值，所以 1M 的 **83.1** 只能说明本模型在该条件的报告表现；它既不是更多模型的胜率，也不能解释为精确下降 11.4 点。原图没给累计覆盖的各档权、题量、信息放置位置分布和与真实用户文档的相似度，不能自己把差值解释成“窗口长 7.8 倍导致固定衰减”。
 
-### 作者的结论
+MRCR 可理解为**在上下文中找到正确的相似对象**，而不是只定位一个相异关键字：[OpenAI 后来公开的同类评估](https://openai.com/index/gpt-4-1/)介绍在多轮文本中放入多个很相似的请求，最终区分应返回的是哪个回答；[其公开评测说明](https://huggingface.co/datasets/openai/mrcr)采用部分序列匹配式打分。这里引用是帮助理解任务家族，不是证明 Google 3 月每一细节必照此实现。Google 首发表只写 “MRCR”，没有对外注明针数、读回判据、按词相似还是整答判对，不能从另一家的晚发布卡反填具体配置。它仍有实用信息：测试的难点包含相似信息之间的**关联与消歧**，比单个唯一的“针”多一步。不足在于答对给定线索的引用不等于能验证一百万 token 以内多个来源是否矛盾、如何更新看法，或对整个仓库做可靠决策。
 
-博客的结论可以浓缩成三句。第一，Gemini 2.5 是 Google “最智能的 AI 模型”（most intelligent AI model），首个 2.5 模型 Gemini 2.5 Pro Experimental 在常见基准上以“有意义的幅度”领先，推理与编程能力强。第二，思考能力从此是 Gemini 的默认路线，会直接建进所有模型里。第三，模型已经可用（AI Studio 与 Gemini 应用），Vertex AI 与定价在未来几周跟进。
+### 6.2 与里程碑报告对读，同名字不代表同一长上下文测试
 
-### 作者自述的局限
+[2025-07-07 arXiv v1 Table 4](https://arxiv.org/html/2507.06261v1#S3.SS3)改报清楚标为 **MRCR-V2，8-needle** 的 **≤128K 58.0%、1M 16.4%**，文后定义说明 v2 比 v1 有额外的干扰维度，更难。3 月两数 **94.5/83.1** 与 7 月的 **58.0/16.4** 有不同任务构造、评估版本和模型状态；不能逐格相减宣称 2.5 Pro 的长上下文“退步 36.5 或 66.7 点”。同理，家族论文的 HLE **21.6**、GPQA **86.4**、AIME 2025 **88.0** 是后期工作点；论文的 SWE Verified **59.6（单次）、67.2（多次）** 反倒帮助区分程序，而非证明早期的 63.8 是两者中的某个值。
 
-没有。整篇博客没有局限、弱点或已知问题一节，也没有提任何安全评估、失败模式或适用边界。这与一篇技术报告的做法完全不同，读者需要自己把缺席的局限补进精读点评里。
+另一例是 LiveCodeBench：7 月报告 **74.2%** 所用线上时间裁切是 **2025-01-01 至 2025-05-01**，不是 3 月的 **2024-10-01 至 2025-02-01**。两次改动包含任务池及时间窗口，也更换了多款比较模型（例如 7 月表里改用 o3/o4-mini、Claude 4 各档）。如果要主张版本间改进，应拿旧、新快照在同一固定任务集、同窗口长度构造、同计分协议的配对记录；目前报告不同工作点的展示值。家族报告对 Aider 又明示平均三次 trial，那也是**后续方法**，不能用来解决三月 Aider 分母疑问。[家族报告 §3.1、Table 4 及 §8.1](https://arxiv.org/html/2507.06261v1)。
 
----
+## 7｜多模态、语言与事实评测：能接收某种输入，不代表这种能力已有公平对照
 
-## 五、精读点评
+| 首发有报分的项目 | 这个分数关联的对象 | 还没有报告的东西 |
+| --- | --- | --- |
+| **MMMU 81.7%** | 图文输入下的理解和大学层级题目，作者原数据跨 6 大学科、30 个科目；Google 图用单次成绩与若干可接收图像的模型比较 | 本次具体 split、题级模态与配对；“无多模态支持”条目没有分数，不能当零或拿来算平均优势 |
+| **Vibe-Eval 69.4%** | Reka 原基准 269 条开放视觉提示，其中 100 条 hard；原法给回答质量等级，允许部分分。Google 图脚写 **以 Gemini 作裁判**，而 Reka 原评测用 Reka Core | Google 裁判具体版本、是否人类复评、hard/normal 分组分数；本行没有竞品，69.4 不能直接转换成做对题数 |
+| **Global MMLU (Lite) 89.8%** | 同源跨语言选择题评估，首发表只列 Gemini；早期作者 datacard 写 15 语种，两类各配 200 样本/语种 | 本次语言清单、实际版本和分组差；作者后来扩充了 Lite 语言，不能拿新版本数反推出首发题量 |
 
-### 一篇宣布方向的博文，不是一份证据
+[MMMU 原论文](https://arxiv.org/abs/2311.16502)；[Reka Vibe-Eval 方法](https://arxiv.org/html/2405.02287v1)；[Global MMLU Lite 早期固定版本](https://huggingface.co/datasets/CohereLabs/Global-MMLU-Lite/blob/c455d55f7276089dbbfd9519a043459c8b762755/README.md)、[持续更新的作者版本](https://huggingface.co/datasets/CohereLabs/Global-MMLU-Lite)；[Google 首发图](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif)。视觉结果也不能给音频、视频和长文档交互补数字：原文宣告输入支持，但这两幅首发图没有可对应为与所列竞品以同一语音或视频条件实测的行。用评估选任务时，先挑接近所需的输入和交付物，不从功能表的“支持”推出每类任务同样成熟。
 
-这篇博文要回答的问题问得对，而且时机抓得准。2025 年 3 月，推理模型已经是前沿竞争的主战场；Google 需要回答的问题不是“我们有没有思考模型”（2.0 Flash Thinking 已经有了），而是“我们的主力模型能不能在思考上领先”。这篇博文的回答是：能，而且思考从此是所有模型的默认能力。
+## 8｜深读后的取舍：哪些比较值得保留？
 
-但回答的证据非常薄。整篇正文约 600 词，可核实的硬数字只有三个：Humanity's Last Exam 18.8%、SWE-Bench Verified 63.8%、100 万 token 上下文窗口。其余所有性能宣称——GPQA、AIME 2025、LMArena 领先幅度、MRCR——的分数都只在图里。按本系列对 Gemini 2.0 博客的既定做法，只在图里的数字一律不印。
+**机制判断**：当时确切 API 设定下，首发示意了不用逐题并行投票也能获得若干高分，且用户偏好表现突出。这支持“该实验版值得在复杂任务上测试”，但不识别改进究竟来自训练、推理量、评估体系的选择，还是使用体验。AIME 的近似点位、SWE 的框架反转与 MRCR 的不同轴，共同说明**模型身份、运行条件与计分**需要分别记录。
 
-更关键的是，关于“思考”本身，博客几乎什么都没说。读者读完之后仍然不知道：思考过程长什么样、用户能不能看到它、它花多少 token、它在什么情况下会失败、它与 2.0 Flash Thinking 的思考机制有什么不同。博客给出的唯一机制描述——“显著增强的基础模型加改进的后训练”——是一句可以套在任何一次模型升级上的空话。
+若要验证它是否适合正常工作，我会先要求与验收问题对应的三套指标。推理看同题、固定调用和资源下的单次正确及配对误差；软件工作看同仓、明确的可运行分母、固定框架和截止时限下的可验收补丁率；长材料看同长度、同干扰密度、符合真实交付的检索和跨段核对。每类另列截断、输入不支持、无结果与重试等状态。自然语气、首字等待、最终完成与正确性是不同观测量；没有分项，不做统一“智能分数”。
 
-### 三个可核实数字各自的条件要读清楚
+本稿没有取得 03-25 的题级配对、GPQA/AIME 的实际重复数、HLE 的发布运行切片、SWE 完整内部框架、MRCR 的题量及汇总权重，或 Arena 的逐票匹配明细。它们不妨碍转录**已有公开数字**；影响的是能否由这些数字推断统计显著、无训练重合、同预算或复现内部运行。
 
-三个数字每一个都带着限定条件，脱离条件去引用就会失真。
+### 8.1 可引用证据卡
 
-Humanity's Last Exam 的 18.8% 是“不使用工具”的条件下的分数。博客没有给出使用工具时的分数，也没有说明这个分数是在什么提示与采样设置下测的。18.8% 本身也说明了一件事：即使是最先进的模型，在这个数据集上的绝对得分仍然很低——数据集的设计目标就是“人类知识与推理的前沿”，低分是预期的。
+| 卡片 | 能据实写出的命题 | 独立对照点 | 不能推出 |
+| --- | --- | --- | --- |
+| A · 时间与标识 | 原图实报 AI Studio `gemini-2.5-pro-exp-03-25`；MRCR 是 3 月 26 日补充 | [原图](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif)和[API 历史日志](https://ai.google.dev/gemini-api/docs/changelog)；04-04／05-06／06-26 明确另名及切换 | `preview-03-25` 永久是一种权重，或 I/O 分数属于 3 月 |
+| B · 单次 versus 多次 | GPQA 单次 84.0、AIME 2025 单次 86.7；图中多次设置确有更高数 | [两幅 Google 原图](https://storage.googleapis.com/gweb-uniblog-publish-prod/images/final_2.5_blog_1.width-1200.format-webp.webp)；[198 题 GPQA](https://arxiv.org/pdf/2311.12022#page=7)与[两份 AIME](https://maa.org/news/aime-thresholds-are-available/)整数网格 | 84.0 对应一个精确题数；思考预算与对照相同 |
+| C · 编辑接口 | Aider whole 74.0 与 diff 68.6 相差 5.4；另一来源的 Preview 为 92/225→164/225 | [Google 图](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif) + [Aider 04-12 摘要](https://aider.chat/docs/leaderboards/) | 4 月两轮累计 72.9 就是 3 月 Exp 首答率 |
+| D · 系统 SWE 分数 | Gemini 63.8 有多轨迹重评；Claude 同名的 62.3/70.3 两框架让比较符号反转 | [Google 图脚](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif)、[Anthropic 原图](https://assets.claude.com/08bba4487fb5ac1ba52540ee656d7e4da10ca1be.png?fit=max&fm=webp&q=70&w=2560)、[Verified 的 500 题设计](https://openai.com/index/introducing-swe-bench-verified/) | 319/500 已独立核实；换共同框架仍以同幅度排名 |
+| E · 偏好独立证据 | Arena 原图 1443、2,540 票，最近对照 1404，相差 39 点；后来同日汇总缺这一行 | [同帖原图](https://pbs.twimg.com/media/Gm5tt6EagAAcDOU?format=jpg&name=large)及[维护方历史数据](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8e9e86d276a5d1c4cce4e28798bf0d486053e2af) | 39% 头对头胜率或永久领先 |
+| F · 长文本区别 | 94.5 是 128K 累积，83.1 是 1M 点值；7 月 MRCR-V2 的 58.0/16.4 是新任务 | [3 月修订表](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif)对照[7 月 Table 4、Table 11](https://arxiv.org/html/2507.06261v1) | 读出同题退化或 2M 已上线；从 MRCR 推真实长协作 |
+| G · 模态和事实 | MMMU 81.7，Vibe-Eval 69.4 用 Gemini 评分，SimpleQA 低于图中 62.5 的对照 | [Google 图](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif)及 [Reka 原方法](https://arxiv.org/html/2405.02287v1)、[SimpleQA 定义](https://openai.com/index/introducing-simpleqa/) | 69.4% 的视觉题都有客观全对；100−52.9 是幻觉率 |
+| H · 归因边界 | 这是模型发布兼多项评测，图表脚注提供可复核证据，但不是训练消融报告 | [主文和图脚](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-model-thinking-updates-march-2025/)；[晚期技术报告版本史](https://arxiv.org/abs/2507.06261) | 架构因果已证实；所有产品使用同一快照 |
 
-SWE-Bench Verified 的 63.8% 是“自定义智能体设置”下的分数。这是一个流程分数，不是模型单次作答的分数。智能体设置里有多少轮交互、用了什么工具、筛选了几次，博客一概没说。把它与别的模型在单次作答设置下的分数直接比较，是不公平的。
+### 8.2 原件与最小复算
 
-100 万 token 上下文窗口是发布时的配置，200 万 token 只是“即将推出”。博客没有给出任何长上下文基准的数字来证明“表现比前几代更强”这个说法。
+| 固定读物 | 内容范围 | SHA-256 |
+| --- | --- | --- |
+| [3 月 Google 总表 GIF](https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini_benchmarks_cropped_light2x_1PPmDuP.gif) | 207,285 字节，1920×2578，单帧，含 MRCR 补充与方法脚注 | `a8f4323681d1a15d132daa9abacad93bee30df8befcb304a7f9d3631113e0de2` |
+| [Google 三栏小图](https://storage.googleapis.com/gweb-uniblog-publish-prod/images/final_2.5_blog_1.width-1200.format-webp.webp) | 31,158 字节，HLE、GPQA 与 AIME 的两种尝试口径 | `ffe7df30135f23bd1cd32135300cdb490cf9d5b457c2b1935cb3eb707b7afd30` |
+| [Arena 03-25 帖附图](https://pbs.twimg.com/media/Gm5tt6EagAAcDOU?format=jpg&name=large) | 182,730 字节，首发布面 1443/2,540 | `d774a83459dd019a76d34efd383a76f69dd89a5f760e2124ed1ca5860d76e988` |
+| [Arena 公开汇总](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8e9e86d276a5d1c4cce4e28798bf0d486053e2af)，过滤后首 100 行 | 切片 179 行，offset 0；rating、votes 为聚合字段 | `5347b4d24bafb84bde84d69aa62f1a0aaa81f96504b0834b6472ba7ae69e5c3f` |
+| 同切片余下 79 行 | offset 100；合计 179 行内没有该 Gemini 或其匿名标签 | `4b3fecdf7800669f01f417432ac1b154dfcb8a59220c5b9340f093c1370b30bf` |
 
-### 实验版这个限定很重要
+末两项是查询结果 JSON 原字节的指纹，不能保证动态服务以后不更改字段。技术报告中的风险专项或其他敏感任务不在精读范围。下面只复算已抄录的公开聚合值，不接触外媒、模型 API、逐票记录或任何评测题。
 
-博客反复强调首发模型是“实验版”（Experimental）。这个限定有两个含义。第一，它是 2.5 Pro 的第一个公开版本，性能、定价与可用性都可能在正式版里变化；发布当天的分数不等于正式版的分数。第二，它的发布渠道是有限的：AI Studio 与 Gemini 应用，Vertex AI 还没上，定价还没公布——它还不是一个可以规模化生产使用的产品。
+```python
+from decimal import Decimal as D, ROUND_HALF_UP
 
-把实验版的分数当成“Gemini 2.5 的最终成绩”来引用，是对这篇博文的误读。同样，把 2025 年 7 月的技术报告（arXiv:2507.06261）里的数字回填到这篇 3 月的博文头上，也是错的：那是另一份后出的文档，评估的是后续版本的模型，不是对这篇博文的补充。
+def grid(pct, n):
+    # 检验单轮二元、统一分母假设，不是在反推私有运行次数。
+    return [k for k in range(n+1)
+            if (100*D(k)/n).quantize(D(".1"), rounding=ROUND_HALF_UP)==D(pct)]
 
-### 效度判断
+assert grid("84.0", 198) == []
+assert grid("86.7", 30) == [26] and grid("86.5", 30) == []
+assert grid("92.0", 30) == []
+assert grid("74.0", 225) == grid("68.6", 225) == []
+assert grid("63.8", 500) == [319] and grid("63.8", 477) == []
+print("Aider Preview first pass, cumulative",
+      round(100*D(92)/225, 6), round(100*D(164)/225, 6))
 
-内部效度低：这不是一项研究，没有实验设计、没有对照、没有可复现的方法，三个正文数字都没有报告评估条件之外的细节（提示、采样、对照版本）。外部效度低：三个数字分别来自三个不同的基准与设置，无法推广到“推理能力”或“编程能力”这种一般性主张；基准对比图里的分数未核实。构念效度低：“思考”“推理”“最智能”这些核心概念没有操作化定义，博客自己的定义（分析信息、得出逻辑结论、结合上下文、做出知情决策）没有对应任何可观测的测量。统计结论效度低：没有误差棒、没有运行次数、没有显著性检验，LMArena“显著领先”没有数字。可复现性低：没有模型权重、没有代码、没有评估 harness，一个能干的读者无法重跑任何一个数字。
+# 图中仅做显示值的差；能否比较机制另问训练、范围与脚手架。
+for name, x, y in [
+    ("GPQA single", "84.0", "80.2"),
+    ("AIME 2025 single", "86.7", "86.5"),
+    ("LCB single", "70.4", "74.1"),
+    ("Aider closer format", "68.6", "64.9"),
+    ("SWE regular", "63.8", "62.3"),
+    ("SWE custom", "63.8", "70.3"),
+    ("MRCR up to 128k vs o3-mini", "94.5", "61.4"),
+    ("MRCR up to 128k vs GPT-4.5", "94.5", "64.0"),
+]:
+    print(name, "pp", D(x)-D(y))
+print("Arena score differences", [1443-i for i in (1404,1398,1380)])
 
-### 科学问题还原五问
+# 比较维护方历史汇总与原图的评分及票数，不是拿缺行来重排名。
+common = [
+    (D("1403.6114568639828"),1404,10398,10398),
+    (D("1398.1930360342262"),1398,10615,10615),
+    (D("1359.5506201323337"),1360,12772,12772),
+    (D("1354.6564528993408"),1355,18327,18327),
+]
+assert all(round(exact)==display and export_votes==image_votes
+           for exact,display,export_votes,image_votes in common)
+```
 
-1. 反常：推理模型已经成为前沿竞争的主战场，Google 的主力模型还没有一个“会思考”的版本——2.0 Flash Thinking 只是一个实验分支。反常不在于 Google 没有思考技术，而在于思考能力还没有进入主力模型。
-2. 为什么重要：不解决它，Google 的主力模型会在推理与智能体这两个最受关注的能力上落后于竞争对手。对实践重要，因为开发者与企业用户会按推理能力选择模型；对 Google 自身重要，因为“思考内置于所有模型”是 Gemini 下一章的路线宣称。
-3. 为什么之前没做：博客没有明说 blocker，只把可行性归因于基础模型与后训练的合力。真正卡住的点——思考机制怎么做、成本怎么控制、评估怎么做——博客一个字也没提，答不清。
-4. 为什么这个方法能回答：博客没有给出方法，只给出了结果宣称。方法与问题的匹配点无法评估，这是这篇博文最根本的缺陷。
-5. 答案改变了什么：认知上，它没有改变任何关于“思考机制”的认知——没有新机制、新发现、新方法。实践上，它改变了一件事：开发者从 2025 年 3 月 25 日起可以在 AI Studio 与 Gemini 应用里用上一个会思考的 2.5 Pro 实验版。这是一个可用性事实，不是一个科学发现。
-
-### 科学价值怎么评
-
-认知价值：低。它没有确立任何关于推理机制的新信念，也没有推翻任何旧信念。反事实是，如果这篇博文不存在，关于“思考模型”的科学认知不会有任何不同。方法价值：低。它没有留下任何别人能拿走复用的东西——没有方法、没有度量、没有实验设计，只有一组宣称。边界价值：低。博客没有写任何边界，读者最容易误读的推论——“Gemini 2.5 是最智能的模型”“思考问题已经解决了”——博客不仅没有澄清，反而用 headline 强化了它。启示价值：中等。最便宜的决定性下一步是等技术报告：2025 年 7 月的技术报告（arXiv:2507.06261）已经出了，判据是它是否给出了这篇博文缺失的东西——思考机制、评估方法、误差棒与局限；如果给了，这篇博文的价值就只是“发布公告”；如果连技术报告也没给，那“思考”的机制主张就一直停留在宣称层面。
-
-总体判断：这是一篇发布公告，不是研究发现。它的分量在于“Gemini 2.5 Pro Experimental 从 2025 年 3 月 25 日起可用”这个事实，以及三个可在正文里核对的数字；除此之外，它对“思考”机制没有提供任何可核查的内容。读者应当把它当作产品发布记录来读，而不是当作推理能力的证据。置信度：高。理由是博客正文很短，三个数字的条件都写在正文里，图里数字未核实的判断可以直接从页面验证；低置信度的不是事实本身，而是博客的性能宣称。
-
----
-
-## 六、数字台账
-
-| 编号 | 数字 | 是什么 | 确切条件 | 位置 | 同条件下的基线/对照 | 结论 |
-|---|---|---|---|---|---|---|
-| E1 | 18.8% | Humanity's Last Exam 得分 | 不使用工具的条件下；各模型中的最先进水平（博客宣称）；数据集由数百名领域专家设计，旨在捕捉人类知识与推理的前沿 | 博客正文“Enhanced reasoning”一节 | 无（博客未给其他模型的分数） | 推理基准上唯一有正文数字的分数 |
-| E2 | 63.8% | SWE-Bench Verified 得分 | 自定义智能体设置（custom agent setup）下；智能体编程评估的行业标准 | 博客正文“Advanced coding”一节 | 无（博客未给单次作答分数与同设置下的对照分数） | 编程基准上唯一有正文数字的分数，是流程分数而非单次作答分数 |
-| E3 | 100 万 token（200 万即将推出） | Gemini 2.5 Pro 上下文窗口 | 发布时的配置；200 万 token 为“即将推出”，不是发布时的配置 | 博客正文“Building on the best of Gemini”一节 | 无 | 唯一有正文数字的模型配置 |
-| E4 | 第 1 名，领先优势“显著” | LMArena 排行榜排名 | 衡量人类偏好的排行榜；领先幅度正文未给数字 | 博客正文开头与“Introducing Gemini 2.5 Pro”一节 | 无 | 排名可核实，幅度未核实 |
-| E5 | 仅图内 / 未核实 | 基准对比表图与三类基准柱状图中的全部分数 | 博客中的两张图（基准对比表 gemini_benchmarks_cropped_light2x_1PPmDuP.gif；推理/科学/数学柱状图 final_2.5_blog_1）；正文未列任何分数 | 博客图 | 无 | 按规则不印数字 |
-
----
-
-## 七、证伪器、替代解释、接下来看什么
-
-### 证伪器
-
-“2.5 Pro 是最智能的模型”：在后续的独立评估里，如果 2.5 Pro 在 GPQA、AIME 2025 与 Humanity's Last Exam 上的分数被同期的其他前沿模型超过，或者 LMArena 排名掉出第一，该宣称即被证伪——目前它只在博客自己的图里被支撑。
-
-“思考能力提升了表现与准确度”：做一个消融对比——同一基础模型开思考与关思考，在同一基准、同一提示下测分数；如果开思考没有提升，或者提升只来自更长的输出，该主张即被证伪。博客没有给任何这样的对比。
-
-“100 万 token 上下文的表现比前几代更强”：在长上下文基准（如 MRCR 或同类任务）上按上下文长度分层测分数；如果分数随长度增加而下降、或与前代没有差异，该主张即被证伪。博客没有给任何长上下文数字。
-
-### 替代解释
-
-替代解释一：“最智能”是排行榜选择的结果，不是模型能力的全面领先。博客点名的基准（GPQA、AIME 2025、Humanity's Last Exam、SWE-Bench Verified）都是 2.5 Pro 表现好的基准；它在哪些基准上不领先，博客一个字也没提。区分办法：看 2025 年 7 月的技术报告里的完整基准表——如果报告里的基准覆盖面远大于博客点名的四个，而 2.5 Pro 只在其中一部分领先，说明博客的 headline 是挑出来的。
-
-替代解释二：SWE-Bench Verified 的 63.8% 是智能体流程的功劳，不是模型的功劳。自定义智能体设置里有多少轮交互、工具调用与筛选，博客没有说明；同样的流程套在 2.0 上可能也有大幅提升。区分办法：同一智能体设置下测 2.0 与 2.5 Pro 的分数差；如果差值很小，说明提升主要来自流程，不是模型。
-
-替代解释三：LMArena 第一名反映的是“风格质量”，不是推理能力。博客自己写道，LMArena 排名第一“表明模型能力强、风格质量高”——人类偏好排行榜对回答风格、格式与长度很敏感。区分办法：比较 LMArena 排名与客观推理基准排名是否一致；如果不一致，说明第一名里有风格分的成分。
-
-### 作者自述局限与分析者发现的局限
-
-作者自述的局限：无。博客没有局限一节。
-
-分析者发现的局限：核心性能宣称没有可核实的数字支撑，基准分数只在图里；SWE-Bench Verified 63.8% 是自定义智能体流程分数，不是模型单次作答分数；没有技术报告、没有 arXiv 版、没有架构与训练细节；“思考”机制没有任何操作化描述（看不到思考过程、不知道思考预算、不知道失败模式）；没有安全评估、没有局限说明；Humanity's Last Exam 18.8% 没有对照分数；长上下文“比前几代更强”没有任何数字。
-
-### 接下来看什么
-
-最值得先做的是启示价值里那项最便宜的决定性实验：读 2025 年 7 月的 Gemini 2.5 技术报告（arXiv:2507.06261）。判据是它是否给出了这篇博文缺失的东西——思考机制的描述、完整的基准表与评估方法、误差棒、以及局限一节；如果给了，这篇博文就只是一次发布公告，真正的证据在技术报告里；如果技术报告仍然没有机制细节，那“思考”的主张就一直停留在宣称层面。其次值得看的是：正式版 2.5 Pro 的定价与 Vertex AI 上线后的实际可用性；LMArena 上 2.5 Pro 的排名在后续几个月里是否保持第一；以及 MRCR 的分数在技术报告里是否有正文数字。
-
-### 未解问题
-
-- GPQA 与 AIME 2025 的具体分数是多少？博客正文未列，只在图里，未核实。
-- LMArena 领先第二名多少？博客正文只说“显著”，没有数字，未核实。
-- MRCR 评估的分数是多少？3 月 26 日更新新增，正文未列，只在图里，未核实。
-- SWE-Bench Verified 63.8% 的单次作答分数是多少？博客未给，未核实。
-- “思考”机制到底是什么？博客没有给出任何操作化描述，未核实。
-- 2.5 Pro 的参数量、架构、训练数据与算力是多少？博客未提，未核实。
-- 博客的更新时间：页面标注“Last updated March 26”，元数据另显示更新于 2025-03-28T17:32:20Z；3 月 26 日更新的内容是新增 MRCR 评估，3 月 28 日的更新改了什么，页面没有说明，未核实。
-- 博客没有署名作者行，撰写者身份未核实。
-
----
-
-## 八、结论、结果与价值总览
-
-**一句话结论：**Gemini 2.5 Pro Experimental 在 2025 年 3 月 25 日作为第一个会“思考”的 2.5 模型发布，博客正文可核实的硬数字只有三个（Humanity's Last Exam 18.8%、SWE-Bench Verified 63.8%、100 万 token 上下文），其余性能分数只在图里，而“思考”机制本身在博客里没有任何可核查的描述——这是一次产品发布，不是研究发现。
-
-**核心结论：**
-
-1. Gemini 2.5 系列是思考模型，能在回答之前先推理想考；往后思考能力会直接建进所有模型里。（置信度：高。证据：博客正文。这是路线宣称，不是实验结果。）
-2. 推理基准上唯一有正文数字的是 Humanity's Last Exam 18.8%（不使用工具的条件下，各模型中最先进水平）。（置信度：高。证据：E1。没有对照分数与评估细节。）
-3. 编程基准上唯一有正文数字的是 SWE-Bench Verified 63.8%（自定义智能体设置下）。（置信度：高。证据：E2。是流程分数，不是单次作答分数。）
-4. 发布时上下文窗口为 100 万 token，200 万 token 只是“即将推出”。（置信度：高。证据：E3。）
-5. 2.5 Pro 在 LMArena 上首发即排名第一，但领先幅度正文没有数字。（置信度：中。证据：E4。幅度未核实。）
-6. 其余基准分数（GPQA、AIME 2025、MRCR 与全部对比分数）只在图里，正文没有数字，按规则不印。（置信度：高。证据：E5。）
-7. 博客没有给出“思考”机制的任何操作化描述，没有技术报告、没有 arXiv 版、没有局限说明。（置信度：高。证据：博客全文。）
-
-**关键结果表：**
-
-| 结果 | 数字与条件 |
-|---|---|
-| Humanity's Last Exam | 18.8%（不使用工具；各模型中最先进水平，博客宣称） |
-| SWE-Bench Verified | 63.8%（自定义智能体设置下） |
-| 上下文窗口 | 100 万 token（200 万即将推出） |
-| LMArena | 第 1 名（领先幅度正文未给数字） |
-| GPQA、AIME 2025、MRCR 与其余对比分数 | 仅图内 / 未核实，不印数字 |
-| “思考”机制描述 | 无可用数字与描述 |
-
-**科学价值总评：**认知价值低，没有确立或推翻任何关于推理机制的信念；方法价值低，没有留下可复用的方法、度量或实验设计；边界价值低，博客没有写任何边界，反而用 headline 强化了最容易误读的推论；启示价值中等，最便宜的下一步是读 2025 年 7 月的技术报告，看它是否补上了机制、方法与局限。总体上，这篇工作值得因为“2025 年 3 月 25 日，Google 的主力模型第一次以思考模型发布并可用”被记住，而不是因为任何一个基准分数或任何关于“思考”机制的主张。
-
-**适用边界：**它不证明 Gemini 2.5 的思考机制是什么、不证明思考带来了多少提升、不证明它在正式版里的表现、不证明它在长上下文任务上的表现比前代更强。不要拿它为“Gemini 2.5 是最智能的模型”背书——那是博客的 headline，不是可核查的结论；不要拿 63.8% 为模型单次作答的编程能力背书——那是自定义智能体流程的分数；不要把 2025 年 7 月技术报告里的数字算到这篇 3 月的博文头上。
-
----
-
-## 九、未核实清单
-
-- 博客基准对比表图（gemini_benchmarks_cropped_light2x_1PPmDuP.gif）与三类基准柱状图（final_2.5_blog_1）中的全部分数与基准名称：只在图里，正文未列，未核实，不印数字。
-- GPQA 与 AIME 2025 的具体分数：博客正文未列，未核实。
-- LMArena 领先第二名的幅度：博客正文只说“显著”，没有数字，未核实。
-- MRCR（Multi Round Coreference Resolution）评估的分数：3 月 26 日更新新增，正文未列，只在图里，未核实。
-- SWE-Bench Verified 63.8% 的单次作答分数与同设置下 2.0 或其他对照模型的分数：博客未给，未核实。
-- Humanity's Last Exam 18.8% 的对照模型分数、提示与采样设置：博客未给，未核实。
-- “思考”机制的操作化描述：思考过程是否可见、思考 token 预算、失败模式，博客一概未提，未核实。
-- 模型参数量、架构、训练数据与算力：博客未提，未核实。
-- 博客的更新时间：页面标注“Last updated March 26”，元数据另显示更新于 2025-03-28T17:32:20Z；3 月 28 日的更新改了什么，页面没有说明，未核实。
-- 博客没有署名作者行，撰写者身份未核实。
-- 2025 年 7 月的 Gemini 2.5 技术报告 arXiv:2507.06261 是后出的另一份文档，本文件没有读它、没有引用它的数字；它是否补上了机制、方法与局限，留待后续精读核实。
-- 随本篇发布没有 arXiv 版：博客本身没有附带预印本链接，本文件按“无 arXiv 版”处理；“没有找到”不等于“不存在”，检索限度在此注明。
+**归档判定**：作为“实验版发布 / 多种测量口径的早期比较”收录，与 I/O 更新、后续稳定 API 和家族报告分开链接。可用的历史事实是精确到图、时间和单位的若干工作点；不把它们改写成一项通用能力，也不因为数据在图和脚注里就不读取。

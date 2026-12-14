@@ -28,3 +28,4 @@
 - [返工批次 05 | Revision Batch](reading-quality-batch-05.md)
 - [返工批次 06 | Revision Batch](reading-quality-batch-06.md)
 - [返工批次 07 | Revision Batch](reading-quality-batch-07.md)
+- [返工批次 08 | Revision Batch](reading-quality-batch-08.md)
