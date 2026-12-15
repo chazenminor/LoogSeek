@@ -35,3 +35,6 @@
 - [返工批次 12 | Revision Batch](reading-quality-batch-12.md)
 - [返工批次 13 | Revision Batch](reading-quality-batch-13.md)
 - [返工批次 14 | Revision Batch](reading-quality-batch-14.md)
+- [尾批 15 | Final Revision Batch](reading-quality-batch-15.md)
+
+**返工结项：** 冻结清单 424 项均已逐项复核并更新。条目内区分证据覆盖、来源不足、范围受限、未复现与未知，不将治理或书目核查等同于全文技术精读。
