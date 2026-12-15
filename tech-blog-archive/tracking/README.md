@@ -1,10 +1,10 @@
 # 核查台账 | Coverage Ledger
 
-[精读质量复核 | Deep Reading Quality Review](reading-quality-review.md)
+[精读质量复核 | Deep Reading Quality Review](reading-quality-review.md) · [按研究价值查 424 项 | Research Value Index](research-value-index.md)
 
 [档案首页](../README.md) · [本轮结案与统计](2026-12-13-lab-tracking-closeout.md)
 
-以下是覆盖记录，不计入 394 篇正式报告。
+以下是覆盖记录，不另计入 424 项正式档案。
 
 ## Anthropic
 

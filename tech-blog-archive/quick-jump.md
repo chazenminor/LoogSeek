@@ -12,6 +12,8 @@
 
 ## 主要入口 | Main sections
 
+- **[研究优先级与 424 项分类 | Research Value Index](tracking/research-value-index.md)**：先读 A 级研究与技术评估；发布、演示和观点另列，不混入研究队列。
+
 - [01 · 技术博客档案 | Tech Blog Archive](README.md)：仓库范围和各类资料。
 - [02 · 覆盖与核查台账 | Coverage Ledger](tracking/README.md)：哪些来源被精读、归并或排除。
 - [03 · 文献精读方法 | Close Reading Method](methodology/2026-11-23-close-reading-tool.md)：如何读懂证据，而不只是复述摘要。另见[并行精读流程 | Parallel Paper Reading](methodology/paper-reading-workflow.md)。

@@ -4,6 +4,8 @@
 
 **[快速跳转 | Quick Jump](tech-blog-archive/quick-jump.md)** · [技术博客档案 | Tech Blog Archive](tech-blog-archive/README.md)
 
+**[424 项研究价值分类 | Research Value Index](tech-blog-archive/tracking/research-value-index.md)** · [前沿实验室研究 | Frontier Labs](frontier-labs/README.md) · [LLM 原理与阅读路线 | LLM Principles](llm-principles/README.md)
+
 - [Anthropic · 144 篇](tech-blog-archive/lab-reports/anthropic/README.md)
 - [OpenAI · 92 篇](tech-blog-archive/lab-reports/openai/README.md)
 - [Google · 158 篇](tech-blog-archive/lab-reports/google/README.md)
