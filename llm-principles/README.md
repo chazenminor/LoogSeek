@@ -10,6 +10,7 @@
 - [第四轮：分词与训练并行](round-04/README.md)
 - [第五轮：长上下文证据诊断](round-05/README.md)
 - [第六轮：原生多模态](round-06/README.md)
+- [第七轮：优化器与训练数据](round-07/README.md)
 
 ## 先拿一道题走遍地图
 
