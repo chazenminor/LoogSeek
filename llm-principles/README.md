@@ -2,7 +2,7 @@
 
 **范围：2017 至 2026-12-15。** 以技术问题组织论文，不把发布时间当成技术继承关系。这里讲原理，独立于公司档案与其复核批次。
 
-[精读书单](reading-list.md) · [第四轮：分词与训练并行](round-04/README.md) · [第三轮：补齐原书单 35/35](round-03/README.md) · [① 架构与训练](readings/01-architecture-training.md) · [② 后训练与推理](readings/02-post-training-reasoning.md) · [③ 推理系统](readings/03-inference-systems.md) · [其他前沿实验室](../frontier-labs/README.md)
+[精读书单](reading-list.md) · [第五轮：长上下文证据诊断](round-05/README.md) · [第四轮：分词与训练并行](round-04/README.md) · [第三轮：补齐原书单 35/35](round-03/README.md) · [① 架构与训练](readings/01-architecture-training.md) · [② 后训练与推理](readings/02-post-training-reasoning.md) · [③ 推理系统](readings/03-inference-systems.md) · [其他前沿实验室](../frontier-labs/README.md)
 
 ## 先拿一道题走遍地图
 
@@ -76,3 +76,5 @@ $$
 ## 阅读时的最小实验
 
 回到财报题：保持问题和答案不变，依次给模型原始文档、正确段落、整理好的数值、计算器。每轮只改一项，分别记录取数正确率、计算正确率、引用支持率、延迟和成本。再把正确段落从开头挪到中间，参照 [Lost in the Middle](https://arxiv.org/abs/2307.03172) 检查位置效应。这样才能判断下一步该改检索、模型，还是工具。
+
+[第五轮：长上下文证据诊断](round-05/README.md)把这个实验拆成三步：证据是否完整进入输入、模型是否找齐证据、给齐后是否能组合出正确判决。
