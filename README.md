@@ -7,6 +7,7 @@
 | 我现在想做什么 | 去哪里 |
 | --- | --- |
 | 知道标题、术语或编号，想快速定位 | [阅读与检索入口 · Research Navigator](reader/README.md) |
+| 同一研究有两份解读，或想跨公司、原理追一个问题 | [对读指南 · DeepSeek-R1 与长上下文](reader/compare.md) |
 | 代理结果出错，想查问题在哪一步 | [故障诊断 · Failure map](llm-principles/round-12/README.md) |
 | 想系统阅读 LLM 原理 | [原理地图 · LLM Principles](llm-principles/README.md) |
 | 想按公司、年份或阅读级别浏览 | [公司档案功能目录 · Archive Quick Jump](tech-blog-archive/quick-jump.md) |

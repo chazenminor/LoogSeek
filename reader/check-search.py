@@ -3,7 +3,10 @@ from html import escape, unescape
 from pathlib import Path
 from shutil import which
 from tempfile import TemporaryDirectory
+import json
+import posixpath
 import re
+from urllib.parse import unquote
 import subprocess
 import sys
 
@@ -36,6 +39,59 @@ function run(frame, width) {
     doc.querySelector('[data-query="' + query + '"]').click();
     assert(count() > 0 && el("q").value === query, query);
   }
+  const snapshot=el("content-commit").textContent;
+  assert(/^[a-f0-9]{40}$/.test(snapshot) && /^[a-f0-9]{64}$/.test(el("build-hash").textContent), "versions");
+  const prefix="https://github.com/chazenminor/LoogSeek/blob/"+snapshot+"/";
+  const buttons=q=>doc.querySelector('[data-query="'+q+'"]');
+  buttons("DeepSeek-R1").click();
+  for (const q of ["DeepSeek-R1","deepseek r1","ＤｅｅｐＳｅｅｋ－Ｒ１"]) {
+    find(q,"LR-560");
+    const cards=[...el("results").querySelectorAll("article.paired")];
+    assert(count()===2 && cards.length===2 && cards[1].dataset.key==="B03",q+" readings");
+    assert(el("guide").innerText.includes("不是两次独立复现") &&
+           el("guide").querySelector("a").href==="https://arxiv.org/abs/2501.12948v2",q+" work");
+    for (const [i,anchor,page] of [[0,"#五把-64-份答卷摊开798867-和-900-到底差在哪里",60],
+                                   [1,"#42-两次-rl-的前后差形状不同",9]]) {
+      const row=cards[i], target=row.querySelector(".focus-link").href;
+      assert(target.startsWith(prefix) && decodeURIComponent(target).endsWith(anchor),q+" focus "+i);
+      assert(row.querySelector(".source-link").href==="https://arxiv.org/pdf/2501.12948v2#page="+page,q+" reference "+i);
+      assert(!row.querySelector(".actions a").hash,q+" manuscript "+i);
+    }
+  }
+  set("scope","llm"); assert(count()===1 && first().dataset.key==="B03","R1 principles");
+  assert(!el("results").innerText.includes("LR-560") && !el("guide").querySelector("a[href*='evaluation.md']"),"archive leak");
+  el("guide").querySelector("button").click();assert(count()===2 && el("q").value==="DeepSeek-R1","show both");
+  set("scope","lab"); assert(count()===1 && first().dataset.key==="LR-560","R1 archive");
+  assert(!el("results").innerText.includes("B03") && !el("guide").querySelector("a[href*='b03-']"),"principles leak");
+  set("level","X"); assert(!count() && !el("guide").innerText,"X crosswalk");
+  el("clear").click();
+  for(const q of ["LR-560","MK-20261213-LR-560","B03"]){
+    const row=find(q,q==="B03"?q:"LR-560");
+    assert(count()===1 && !row.querySelector("a").hash && row.querySelector(".focus-link").hash,q);
+    assert(!row.innerText.includes("\\|"),q+" escaped pipe");
+    row.querySelector(".peer").click();
+    assert(count()===2 && el("q").value==="DeepSeek-R1",q+" compare");
+  }
+  for(const [a,b] of [["A05","A02"],["A06","A03"],["A07","A13"]]){
+    const row=find(a,a), target=row.querySelector("a").href;
+    assert(count()===1 && row.querySelector(".peer").innerText.includes(b),a+" shared");
+    row.querySelector(".peer").click();
+    assert(first().dataset.key===b && count()===1 && first().querySelector("a").href===target,b+" peer");
+    assert(find(b,b).querySelector(".peer").innerText.includes(a),b+" reverse");
+  }
+  buttons("长文找证据").click();
+  const ids="LR-577,LR-562,E01,E02,E03,E04";
+  assert(count()===6 && [...el("results").children].map(x=>x.dataset.key).join()===ids,"trail");
+  for(const q of ["长文找证据","长上下文","long context"]){
+    find(q,"LR-577");
+    const links=[...el("guide").querySelectorAll("a")];
+    assert(links.length===7 && links.every(a=>a.href.startsWith(prefix) && a.hash)
+      && decodeURIComponent(links.at(-1).href).endsWith("round-12/README.md#证据"),q+" handoff");
+  }
+  set("q","长文找证据");set("scope","lab");
+  assert(count()===2 && !el("guide").innerText,"filtered trail");
+  el("clear").click();
+  for(const q of ["LR-48","1.91","8164"]){set("q",q);assert(!count(),q+" false positive");}
   for (const q of ["B10", "τ²-Bench", "tau2-bench", "TAU² BENCH", "双控制"]) {
     const a = find(q, "B10").querySelector("a");
     assert(decodeURIComponent(a.href).endsWith("/04-benchmarks-agents.md#b10τ-bench答得像完成了不等于世界变对了"), q);
@@ -69,6 +125,13 @@ function run(frame, width) {
   el("clear").click();
   set("scope", "lab");
   assert(count() === 424, "lab count");
+  set("lab","Google");set("year","2025");assert(count()===93,"Google 2025");
+  set("level","A");assert(count()===52,"Google A");
+  set("kind","R");assert(count()===47,"Google A/R");
+  set("kind","E");assert(count()===5,"Google A/E");
+  set("scope","llm");assert(count()===61 && !el("year").value && el("year").disabled,"no hidden year");
+  el("clear").click();
+  set("scope","lab");
   set("level", "X");
   assert(count() === 39 && [...el("results").children].every(row => row.querySelectorAll("a").length === 1), "X");
   set("q", "816.4");
@@ -86,10 +149,31 @@ window.addEventListener("load", () => {
   const result = document.getElementById("checks");
   try {
     for (const width of [1280, 390]) run(document.querySelector("iframe"), width);
-    result.textContent = "PASS: desktop 1280, mobile 390, aliases, sections, IDs, filters, pagination";
+    result.textContent = "PASS: desktop 1280, mobile 390, comparisons, shared sections, trail, aliases, IDs, filters, pagination";
   } catch (error) { result.textContent = "FAIL: " + error; }
 });
 """
+
+
+def check_snapshot(page):
+    """Check the actual R12 second hop from the pinned commit, not the working copy."""
+    root = Path(__file__).resolve().parents[1]
+    pin = re.search(r'id="content-commit">([0-9a-f]{40})</code>', page)[1]
+    prefix = "https://github.com/chazenminor/LoogSeek/blob/"
+    commits = set(re.findall(re.escape(prefix) + r"([^/]+)/", page))
+    if commits != {pin}:
+        raise SystemExit(f"Mixed reader snapshots: {commits}")
+    rows = json.loads(re.search(r'id="index-data" type="application/json">(.*?)</script>', page)[1])
+    guide = "llm-principles/round-12/README.md"
+    src = subprocess.check_output(["git", "show", f"{pin}:{guide}"], cwd=root, encoding="utf-8")
+    target, = re.findall(r"\[B10 [^\]]+\]\(([^)]+)\)", src)
+    second_hop = posixpath.normpath(posixpath.join(posixpath.dirname(guide), target))
+    direct, = [unquote(r["url"]) for r in rows if r["id"] == "B10"]
+    if "#" not in target or direct != prefix + pin + "/" + second_hop:
+        raise SystemExit("R12 and direct B10 links disagree.")
+    if any(r.get("level") == "X" and any(r.get(k) for k in ["head", "sections", "limit", "evidence", "conclusion"])
+           for r in rows):
+        raise SystemExit("Restricted reading exposed a section.")
 
 
 def main():
@@ -101,6 +185,7 @@ def main():
     if not browser:
         raise SystemExit("Pass a local Chrome, Chromium or Edge executable path.")
     page = Path(__file__).with_name("LoogSeek-Research-Navigator.html").read_text(encoding="utf-8")
+    check_snapshot(page)
     with TemporaryDirectory(prefix="loogseek-check-", ignore_cleanup_errors=True) as temp:
         fixture = Path(temp) / "check.html"
         fixture.write_text(
