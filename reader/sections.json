@@ -1,0 +1,28 @@
+{
+  "aliases": {
+    "B10": ["τ²-Bench", "tau2-bench", "tau²-bench", "双控制", "dual control"],
+    "H02": ["τ-bench", "tau-bench"]
+  },
+  "sections": {
+    "LR-489": [
+      {
+        "heading": "5.1 有条件的实测：同机/同一测试窗口里，prefill 和 decode 确实不同",
+        "queries": ["816.4", "S24 prefill", "S24 Ultra prefill", "S24 预填充", "S24 Ultra 预填充"],
+        "label": "S24 Ultra：预填充更快，解码反而略慢",
+        "takeaway": "Gemma 3n E2B 从 CPU 换到 GPU，预填充从 110.5 升至 816.4 输入 token/s（复算约 7.39 倍），解码从 16.1 降至 15.6 输出 token/s。不能把预填充的增幅当成全程提速。",
+        "condition": "同一台 S24 Ultra，Android 性能锁定，逐通道 4-bit。上下文容量 4,096，实际输入 1,024、解码 256 个 token。",
+        "sourceLabel": "Google AI Edge · LiteRT-LM v0.7.0 性能表",
+        "source": "https://github.com/google-ai-edge/LiteRT-LM/tree/v0.7.0#supported-models-and-performance"
+      },
+      {
+        "heading": "2.1 直接读原图，算回 5.44B",
+        "queries": ["1.91B", "5.44B", "E2B 参数口径", "E2B 参数", "E2B参数口径"],
+        "label": "E2B：1.91B 数的是哪些参数？",
+        "takeaway": "1.91B 是纯文本轻路径下驻留在加速器的文本核心参数。按首发图四块全加载共 5.44B。1.91B 不是模型总参数，也不是 1.91 GB。",
+        "condition": "跳过视觉（0.30B）和音频（0.68B），2.55B 的逐层嵌入（PLE）走缓存，仍需查用。",
+        "sourceLabel": "Google · 2025-06-26 首发 PLE 原图",
+        "source": "https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image6_BdtLmLG.original.jpg"
+      }
+    ]
+  }
+}

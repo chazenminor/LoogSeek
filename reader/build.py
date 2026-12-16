@@ -13,8 +13,8 @@ def headings(s):
     for m in re.finditer(r"^(#{2,4}) +([^\n]+)",s,re.M):
         title=m[2].rstrip("# ").strip()
         clean=title.replace("　","").lower()
-        # Verify links with captured headings; retain letter/number, literal underscore and hyphen.
-        a="".join(c for c in clean if c in "-_ " or ud.category(c)[0] in "LMN").replace(" ","-")
+        # GitHub drops superscript ² (category No) in B10 anchors. Keep it in search labels.
+        a="".join(c for c in clean if c in "-_ " or ud.category(c)[0] in "LM" or ud.category(c) in ("Nd","Nl")).replace(" ","-")
         if not a:continue
         n=seen.get(a,0);seen[a]=n+1
         out.append((title,a+(f"-{n}" if n else ""),m.start()))
@@ -34,6 +34,7 @@ def section_links(p,s,eligible):
     return ev,limit,conclusion
 archive=root/"tech-blog-archive/tracking/research-value-index.md"; archive_data=[]
 type_names={"R":"研究","E":"工程","G":"治理","I":"指南","P":"发布"}
+archive_paths={}
 part=""
 for line in get(archive).splitlines():
     m=re.match(r"### ([REGIP]) ·",line)
@@ -43,6 +44,7 @@ for line in get(archive).splitlines():
     level,lab,ident,short,ln=m.groups()
     link=re.fullmatch(r"\[(.*)\]\(([^()]+\.md)\)",ln); assert link,short
     t, rel=link.groups(); p=(archive.parent/rel).resolve(); content=get(p)
+    archive_paths[short]=p
     lab=lab.split(" / ")[0]
     en,sep,zh=t.partition(" —— ")
     h=headings(content)
@@ -74,6 +76,37 @@ for line in get(guide).split("## 索引\n",1)[1].splitlines():
         llm_data.append(dict(scope="llm",id=ident,short=ident,title=title,zh=(t if title!=t else ""),group=group,url=href(p,anchor or ""),head=aux,evidence=e,limit=l,conclusion=c))
 assert len(llm_data)==len({d["id"] for d in llm_data})==61
 data=llm_data+archive_data
+
+# A curated section is a child of a verified item, never another search result.
+# Bind the exact heading and reference to the same section, not just the same file.
+pilot=json.loads(get(outdoor/"sections.json"))
+by_short={r["short"]:r for r in data}
+for ident,aliases in pilot["aliases"].items():
+    item=by_short[ident]
+    assert item["scope"]=="llm" and aliases and all(isinstance(v,str) and v.strip() for v in aliases),ident
+    item["aliases"]=aliases
+for ident,sections in pilot["sections"].items():
+    item=by_short[ident]
+    assert item["scope"]=="lab" and item["level"]!="X" and sections,ident
+    p=archive_paths[ident]
+    content=get(p)
+    hs=headings(content)
+    seen=set()
+    item["sections"]=[]
+    for entry in sections:
+        title=entry["heading"]
+        i,=[i for i,(t,_,_) in enumerate(hs) if t==title]
+        _,anchor,start=hs[i]
+        stop=hs[i+1][2] if i+1<len(hs) else len(content)
+        number=title.split()[0]
+        assert number not in seen and re.fullmatch(r"\d+(?:\.\d+)*",number),(ident,title)
+        seen.add(number)
+        source=entry["source"]
+        assert source.startswith("https://") and f"]({source})" in content[start:stop],(ident,source)
+        assert all(entry[k].strip() for k in ("label","takeaway","condition","sourceLabel")),ident
+        assert entry["queries"] and all(isinstance(q,str) and q.strip() for q in entry["queries"]),ident
+        item["sections"].append(dict(entry,number=number,url=href(p,anchor)))
+
 html=outdoor.joinpath("template.html").read_text(encoding="utf-8").replace("__BASE__",url).replace("__JS__",outdoor.joinpath("search.js").read_text(encoding="utf-8")).replace("__DATA__",json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c").replace(">","\\u003e"))
 assert "__DATA__" not in html
 outdoor.joinpath("LoogSeek-Research-Navigator.html").write_text(html,encoding="utf-8",newline="\n")

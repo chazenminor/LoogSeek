@@ -10,19 +10,54 @@ for(const r of data){r.key=norm([r.id,r.title,r.zh,r.kindLabel,r.group,r.head,r.
 let page=0;
 const PAGE=18;
 function make(tag,txt,cls){const el=document.createElement(tag);el.textContent=txt;if(cls)el.className=cls;return el;}
-function addLink(nav,title,url){if(!url)return;const a=make("a",title);a.href=url;nav.append(a);}
+function addLink(nav,title,url,cls){if(!url)return;const a=make("a",title,cls);a.href=url;nav.append(a);}
+// Only explicitly curated queries are shortcuts. Keep decimals and distinguish τ from τ².
+const aliasKey=x=>x.normalize("NFKC").toLowerCase().replace(/[\p{Pd}_\s]+/gu," ").trim();
+const routes=new Map();
+function register(item,section,queries){
+ const route={item,section};
+ for(const value of queries){
+  const key=aliasKey(value);
+  if(!key||routes.has(key)&&routes.get(key)!==route)throw Error("Conflicting reader shortcut: "+value);
+  routes.set(key,route);
+ }
+}
+for(const item of data){
+ if(item.aliases)register(item,null,item.aliases);
+ for(const section of item.sections||[])register(item,section,section.queries);
+}
+function shortcut(raw){
+ const keys=raw.split(/[/、，,;；]/u).map(aliasKey).filter(Boolean);
+ const hit=routes.get(keys[0]);
+ return hit&&keys.every(k=>routes.get(k)===hit)?hit:null;
+}
+function showEvidence(box,section,primary){
+ const card=make("section","","evidence");
+ card.dataset.section=section.number;
+ const heading=make(primary?"h3":"h4","");
+ addLink(heading,"§"+section.number+" · "+section.label,section.url,"section-link");
+ card.append(heading,make("p",section.takeaway,"takeaway"),make("p","条件："+section.condition,"condition"));
+ addLink(card,"原始资料："+section.sourceLabel+" ↗",section.source,"original-source");
+ box.append(card);
+}
+
 function render(reset=true){
  if(reset)page=0;
- const source=by("scope").value;  
+ const source=by("scope").value;
  for(const k of ["lab","level","kind"]){by(k).disabled=source==="llm";}
  const facets=source==="llm"?[]:["lab","level","kind"].filter(k=>by(k).value);
  const q=norm(by("q").value), terms=mapped(q), tcode=code(q);
  const idSearch=/^(?:lr\d{3}|mk\d{8}lr\d{3}|[a-k]\d{2})$/.test(tcode);
- const rows=data.filter(r=>(!source||source===r.scope)&&facets.every(k=>by(k).value===r[k])&&
- (!q||(idSearch?(code(r.id.toLowerCase())===tcode||code(r.short.toLowerCase())===tcode):terms.every(options=>options.some(v=>r.key.includes(v))))));
- if(q&&!idSearch){rows.sort((a,b)=>Number(norm(b.title+" "+b.zh).includes(q))-Number(norm(a.title+" "+a.zh).includes(q))||((a.level==="X")-(b.level==="X")));}
+ const route=idSearch?null:shortcut(by("q").value);
+ const rows=data.filter(r=>{
+  if((source&&source!==r.scope)||!facets.every(k=>by(k).value===r[k]))return false;
+  if(idSearch)return code(r.id.toLowerCase())===tcode||code(r.short.toLowerCase())===tcode;
+  if(route)return r===route.item;
+  return !q||terms.every(options=>options.some(v=>r.key.includes(v)));
+ });
+ if(q&&!idSearch&&!route){rows.sort((a,b)=>Number(norm(b.title+" "+b.zh).includes(q))-Number(norm(a.title+" "+a.zh).includes(q))||((a.level==="X")-(b.level==="X")));}
  const last=Math.max(0,Math.ceil(rows.length/PAGE)-1);page=Math.min(last,page);
- by("status").textContent=rows.length+" 条结果";
+ by("status").textContent=rows.length+" 条结果"+(rows.length&&route?.section?" · 已定位 "+route.item.short+" §"+route.section.number:"");
  by("pages").textContent=rows.length?(page+1)+" / "+(last+1)+" 页":"";
  by("prev").disabled=page===0;by("next").disabled=page>=last;
  const deck=by("results");deck.replaceChildren();
@@ -30,13 +65,25 @@ function render(reset=true){
  for(const r of rows.slice(page*PAGE,(page+1)*PAGE)){
   const box=make("article","");box.dataset.key=r.short;
   box.append(make("div",r.scope==="llm"?r.id+" · LLM 原理 · "+r.group:r.short+" · "+r.lab+" · "+r.level+" / "+r.kindLabel,"meta"));
-  box.append(make("h3",r.zh||r.title));
-  if(r.zh&&r.zh!==r.title)box.append(make("p",r.title,"meta"));
-  if(r.head)box.append(make("p","章节："+r.head,"meta"));
+  const hit=route?.item===r?route.section:null;
+  const browse=idSearch&&r.sections;
+  if(hit||browse)box.classList.add("with-section");
+  if(hit){
+   showEvidence(box,hit,true);
+  }else{
+   box.append(make("h3",r.zh||r.title));
+   if(r.zh&&r.zh!==r.title)box.append(make("p",r.title,"meta"));
+   if(r.head&&!browse)box.append(make("p","章节："+r.head,"meta"));
+  }
   const nav=make("div","","actions");
-  addLink(nav,r.scope==="llm"?"打开对应精读":"打开档案",r.url);addLink(nav,"证据章节",r.evidence);addLink(nav,"结论章节",r.conclusion);addLink(nav,"边界章节",r.limit);
+  addLink(nav,r.scope==="llm"?"打开对应精读":"打开档案",r.url);
+  if(!hit&&!browse)addLink(nav,"证据章节",r.evidence);
+  addLink(nav,"结论章节",r.conclusion);
+  addLink(nav,"边界章节",r.limit);
   if(r.scope==="lab"&&r.level==="X")box.append(make("p","范围受限：以原稿标注为准。","meta"));
-  box.append(nav);deck.append(box);
+  box.append(nav);
+  if(browse)for(const section of r.sections)showEvidence(box,section,false);
+  deck.append(box);
  }
 }
 document.querySelector("form").addEventListener("submit",e=>{e.preventDefault();render();});
