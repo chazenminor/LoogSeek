@@ -85,4 +85,6 @@
 
 **第九轮扩展（原书单外 3 项）：**[重试、过程约束与状态核验](round-09/README.md)，对读 Reflexion、ToolSandbox 与 AgentFaultBench。原书单仍为 35/35；第四至第九轮共补充 20 项。
 
-**仍待深入：**跨任务的内部机制泛化，以及多模态与代理的交叉评测。新文献以能增加机制理解或改变结论为准，不按榜单刷新次数更新。
+**第十轮扩展（原书单外 3 项）：**[示例怎样传递规则](round-10/README.md)，对读 Induction Heads、Function Vectors 与 Which Attention Heads Matter for In-Context Learning?。原书单仍为 35/35；第四至第十轮共补充 23 项。
+
+**仍待深入：**多模态智能体从目标定位到连续行动与终态核验的证据。新文献以能增加机制理解或改变结论为准，不按榜单刷新次数更新。
