@@ -4,7 +4,7 @@
 
 [选级别 / Priorities](#levels) · [找公司与年份 / Labs](#labs) · [专题对读 / Trails](#trails) · [查证据 / Verify](#verify)
 
-**已有篇名或 ID？** 到[总表](tracking/research-value-index.md)用 `Ctrl+F` 查英文原题、中文关键词或 `LR-558` 这样的编号。只想读研究与技术评测，从 [A 级](by-priority/a-deep-read.md) 开始。
+**已有篇名或 ID？** 优先用[检索入口](../reader/README.md)组合公司、级别与类型。没有下载检索页也可以： 到[总表](tracking/research-value-index.md)用 `Ctrl+F` 查英文原题、中文关键词或 `LR-558` 这样的编号。只想读研究与技术评测，从 [A 级](by-priority/a-deep-read.md) 开始。
 
 ## 按阅读任务选级别 | Reading priorities
 
