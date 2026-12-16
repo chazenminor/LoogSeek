@@ -2,7 +2,7 @@
 
 **范围：2017 至 2026-12-15。** 以技术问题组织论文，不把发布时间当成技术继承关系。这里讲原理，独立于公司档案与其复核批次。
 
-[精读书单](reading-list.md) · [各轮精读](#各轮精读) · [① 架构与训练](readings/01-architecture-training.md) · [② 后训练与推理](readings/02-post-training-reasoning.md) · [③ 推理系统](readings/03-inference-systems.md) · [其他前沿实验室](../frontier-labs/README.md)
+[精读书单](reading-list.md) · [各轮精读](#各轮精读) · [故障诊断地图](round-12/README.md) · [① 架构与训练](readings/01-architecture-training.md) · [② 后训练与推理](readings/02-post-training-reasoning.md) · [③ 推理系统](readings/03-inference-systems.md) · [其他前沿实验室](../frontier-labs/README.md)
 
 ## 各轮精读
 
@@ -15,6 +15,7 @@
 - [第九轮：重试、过程约束与状态核验](round-09/README.md)
 - [第十轮：示例怎样传递规则](round-10/README.md)
 - [第十一轮：从看见按钮到做完事情](round-11/README.md)
+- [第十二轮整合：从症状定位故障](round-12/README.md)
 
 ## 先拿一道题走遍地图
 
