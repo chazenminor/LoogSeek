@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "key": "q1", "label": "模型究竟看见了什么？", "groupKeys": ["D01", "A01", "A10"],
+      "first": "D01", "start": "把财报切成词元，先数一页还占多少位置。",
+      "turn": "A10", "pivot": "同一份原件，检索器送到模型面前的可能只是其中几段。",
+      "check": "附注写在原件里，怎样确认它进了输入，又怎样确认模型用对了？"
+    },
+    {
+      "key": "q2", "label": "大模型怎样学出来？", "groupKeys": ["A06", "A09", "D03"],
+      "first": "A06", "start": "和 A03 合读。预算不变，增加参数和增加训练词元要怎样取舍？",
+      "turn": "D04", "pivot": "把算力预算换成每步、每秒和全程三个口径，检查并行时花在哪里。",
+      "check": "一次更新处理的样本多了，吞吐提高，每步用时有没有可能反而更长？"
+    },
+    {
+      "key": "q3", "label": "信息怎样跨长度与模态传递？", "groupKeys": ["F01", "E01", "J01"],
+      "first": "F01", "start": "先看图像和文字怎样进入一条序列。",
+      "turn": "E03", "pivot": "把“输入放得下”换成“找回所有关键句后，能不能按事件顺序更新答案”。",
+      "check": "如果干预一个注意力头会改变词元损失，能据此预测示例学习的表现吗？看 J03。"
+    },
+    {
+      "key": "q4", "label": "为什么给出这个答案？", "groupKeys": ["B01", "B04", "B03"],
+      "first": "B01", "start": "辨别模型在拟合人的偏好，还是在核查陈述的真伪。",
+      "turn": "B06", "pivot": "把同一批答案交给 B06 计票、B07 逐步审核，分开看生成与选择。",
+      "check": "候选里至少有一个正确答案，能推出只交一份时也答对吗？训练又改了哪一步？"
+    },
+    {
+      "key": "q5", "label": "服务到底快在哪里？", "groupKeys": ["C01", "C05", "C06"],
+      "first": "C01", "start": "核对注意力计算少做了哪类读写，而不是先看加速倍数。",
+      "turn": "C06", "pivot": "换到服务队列，分开看首词元等待和之后每次停顿。再问 C10 的缓存命中能省多少总时间。",
+      "check": "同一台手机上，预填充变快、解码略慢，整段回答会按预填充的倍数提速吗？",
+      "companion": {"id": "MK-20261213-LR-489", "section": "5.1"}
+    },
+    {
+      "key": "q6", "label": "怎样证明事情办完了？", "groupKeys": ["B09", "K01", "I01"],
+      "first": "B09", "start": "在比较成绩前，先固定题目版本、环境与计分办法。",
+      "turn": "K03", "pivot": "从按钮是否点对追到文件最终状态，再用 I03 追问过程中漏掉了什么。",
+      "check": "一次成功、多次稳定、满足全部交付要求，各自需要保留什么记录？"
+    }
+  ],
+  "symptoms": {
+    "证据": "没有交付记录就标未知。先找附注 3，再区别检索命中与答对。",
+    "规则": "把版本、期间、业务、单位、单元格和值绑定在同一对象上。",
+    "计算": "先固定算式核算，再固定候选检查选择器。一次只改一项。",
+    "操作": "控件、焦点、写入位置和落盘文件分别留证。",
+    "恢复": "同样的超时，可能尚未写入，也可能已经写入但回执丢失。先读回核对，不能确认就不要盲重试。I01 看重开，I02 看过程，I03 看恢复与完整要求。",
+    "验收": "产物、过程、报告分别判。最后一次改动之前的读回不能证明新版正确。",
+    "延迟": "把同批请求的等待、首词元、后续停顿、工具与验收分列，再查截止前合格率。"
+  },
+  "methods": [
+    ["怎么精读", "tech-blog-archive/methodology/paper-reading-workflow.md"],
+    ["工具与方法", "tech-blog-archive/methodology/2026-11-23-close-reading-tool.md"],
+    ["现行维护约定", "tech-blog-archive/CONTRIBUTING.md"],
+    ["许可", "LICENSE"],
+    ["覆盖范围与未收原因", "tech-blog-archive/tracking/README.md"],
+    ["索引上有 17 行，就有 17 份 PDF 吗？", "tech-blog-archive/tracking/2026-12-13-anthropic-system-cards-audit.md"],
+    ["精读验收总表", "tech-blog-archive/tracking/reading-quality-review.md"],
+    ["DeepSeek / Kimi 另批记录", "tech-blog-archive/tracking/deepseek-kimi-reading-batch-01.md"]
+  ],
+  "history": [
+    ["旧命名约定", "tech-blog-archive/project-history/legacy-naming-rules.md"],
+    ["旧协作流程", "tech-blog-archive/project-history/github-multi-muse.md"]
+  ]
+}

@@ -60,7 +60,8 @@ function run(frame, width) {
   }
   set("scope","llm"); assert(count()===1 && first().dataset.key==="B03","R1 principles");
   assert(!el("results").innerText.includes("LR-560") && !el("guide").querySelector("a[href*='evaluation.md']"),"archive leak");
-  el("guide").querySelector("button").click();assert(count()===2 && el("q").value==="DeepSeek-R1","show both");
+  const expectedQuery = el("atlas") ? el("q").value : "DeepSeek-R1";
+  el("guide").querySelector("button").click();assert(count()===2 && el("q").value===expectedQuery,"show both");
   set("scope","lab"); assert(count()===1 && first().dataset.key==="LR-560","R1 archive");
   assert(!el("results").innerText.includes("B03") && !el("guide").querySelector("a[href*='b03-']"),"principles leak");
   set("level","X"); assert(!count() && !el("guide").innerText,"X crosswalk");
@@ -176,7 +177,7 @@ def check_snapshot(page):
         raise SystemExit("Restricted reading exposed a section.")
 
 
-def main():
+def main(name="LoogSeek-Research-Navigator.html", checks=CHECKS, fallback=False):
     local = ["google-chrome", "chromium", "chromium-browser", "chrome", "msedge",
              "C:/Program Files/Google/Chrome/Application/chrome.exe",
              "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
@@ -184,13 +185,16 @@ def main():
     browser = sys.argv[1] if len(sys.argv) > 1 else next((which(p) for p in local if which(p)), None)
     if not browser:
         raise SystemExit("Pass a local Chrome, Chromium or Edge executable path.")
-    page = Path(__file__).with_name("LoogSeek-Research-Navigator.html").read_text(encoding="utf-8")
+    page = Path(__file__).with_name(name).read_text(encoding="utf-8")
     check_snapshot(page)
     with TemporaryDirectory(prefix="loogseek-check-", ignore_cleanup_errors=True) as temp:
         fixture = Path(temp) / "check.html"
+        # The optional sandbox permits parent inspection, but cannot run the reader script.
+        static = (f'<iframe id="static" sandbox="allow-same-origin" height="844" '
+                  f'srcdoc="{escape(page)}"></iframe>') if fallback else ""
         fixture.write_text(
             '<!doctype html><meta charset="utf-8"><pre id="checks">WAIT</pre>'
-            f'<iframe height="844" srcdoc="{escape(page)}"></iframe><script>{CHECKS}</script>',
+            f'<iframe height="844" srcdoc="{escape(page)}"></iframe>{static}<script>{checks}</script>',
             encoding="utf-8",
         )
         dom = subprocess.check_output([

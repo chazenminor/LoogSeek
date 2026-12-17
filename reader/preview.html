@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>LoogSeek · 阅读地图试读版 | Research Navigator</title>
+<style>
+:root{color-scheme:light;--paper:#fff;--back:#f4f6f4;--ink:#142b31;--accent:#095e58;--muted:#4c6165;--line:#cdd9d6;--pale:#e8f4ef}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--back);color:var(--ink);font:16px/1.6 system-ui,'Microsoft YaHei',sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,h4,p,ol{margin:0}
+h1{font-size:26px;letter-spacing:-.04em}h2{font-size:21px;line-height:1.36}h3,h4{font-size:17px;line-height:1.48}
+a,button,summary,input,select{font:inherit;color:var(--accent);outline-offset:3px;min-height:44px;min-width:44px}
+:is(a,button,input,summary,select):focus-visible{outline:3px solid #bd6205}
+a{display:inline-block;text-underline-offset:4px;text-decoration-thickness:1px;padding:9px 0}
+a[target="_blank"]:not(.original-source,.source-link)::after{content:" ↗";font-size:.82em}
+button,select,input{color:var(--ink);background:var(--paper);border:1px solid #9cb0ad;border-radius:7px;padding:7px 12px}
+button,select,summary{cursor:pointer}
+button:hover,a:hover,summary:hover{color:#034138;border-color:var(--accent)}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+.wrap{max-width:1192px;margin:auto;padding:0 16px}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+.brand,.brand-side,.lookup,.links,.tabs,.actions,.pagination,.row,.rule{display:flex;align-items:center;flex-wrap:wrap;gap:2px 16px}
+.brand{padding:14px 0 8px;justify-content:space-between}
+.brand-side{font-size:14px;color:var(--muted)}
+.badge{font-size:12px;padding:1px 8px;border:1px solid #95c6b8;color:var(--accent);font-weight:600;border-radius:5px;letter-spacing:.06em}
+.lookup{flex-wrap:nowrap;gap:8px}
+input{width:100%;height:49px;font-size:17px;min-width:0;padding:0 14px}
+#clear{background:var(--accent);color:white;flex-shrink:0;border-color:var(--accent);height:49px;padding-inline:20px}
+.tabs{margin-top:7px;gap:6px}
+.tabs a{font-weight:650;text-decoration:none;border-bottom:3px solid transparent;padding:9px 14px}
+.tabs a[aria-current],.tabs a:hover{background:var(--pale);border-color:var(--accent)}
+#destinations{border-top:1px solid #e0e7e4}
+#destinations summary{float:left;padding:10px 15px 10px 0;font-weight:650}
+#destinations .links,#destinations summary{font-size:14px}
+#destinations .links{gap:2px 20px;padding-block:1px}
+#destinations:not([open]) summary{float:none}
+#destinations::after{content:"";display:block;clear:both}
+#fallback{padding:16px 0;font-size:15px}
+main.wrap{margin-top:16px}
+#workspace{display:grid;grid-template-columns:216px minmax(0,1fr);gap:16px;align-items:start}
+aside,article,#atlas>section,.reading-guide{background:var(--paper);padding:16px;border:1px solid var(--line);border-radius:10px}
+aside{padding:11px 14px 15px}
+aside summary{display:list-item;font-weight:650;padding-top:9px}
+.facets{display:grid;gap:10px}
+label{display:block;font-size:14px;font-weight:600}
+select{display:block;width:100%;font-weight:400;font-size:15px;padding-inline:7px;margin-top:4px}
+.hints{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
+.hints div,#chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.hints button,#chips button{color:var(--accent);font-size:14px;background:#f6fbf9;padding:6px 10px}
+#chips:empty{display:none}
+#status{font-size:17px;margin:0 0 9px}
+#status:focus,#atlas>section:focus{outline:none}
+#results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#results article{display:flex;flex-direction:column;gap:5px}
+#results article .actions{margin-top:auto}
+.actions,.meta,.match,.peer,.restore{font-size:14px}
+.actions{gap:0 12px}
+.meta,.muted,footer{color:var(--muted)}
+.match{color:#2f6358}
+.peer,.restore,#back{color:var(--accent);font-weight:600;align-self:flex-start}
+#trailbar{margin-bottom:12px}
+.empty,.with-section{grid-column:1/-1}
+.reading-guide{background:var(--pale);border-left:4px solid var(--accent);margin-bottom:10px}
+.reading-guide:empty{display:none}
+.reading-guide ol{padding-left:1.4em}
+.reading-guide button,.empty button{margin-top:8px}
+.paired{border-top:3px solid var(--accent)}
+.evidence{padding:9px 13px;border-left:3px solid var(--accent);background:var(--pale);border-radius:0 7px 7px 0}
+.evidence h3 a,.evidence h4 a{padding-block:4px}
+.evidence p{margin:5px 0}
+.condition,.original-source{font-size:14px}
+.condition{color:#324c4e}.original-source{font-weight:600}
+.pagination{justify-content:space-between;margin:14px 0}
+#atlas{max-width:900px;margin:auto}
+#atlas>section{padding:clamp(16px,3vw,34px);margin-bottom:14px;scroll-margin-top:1rem}
+#atlas h2{margin:0 0 14px}
+#atlas h3{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}
+#atlas p{margin:7px 0;max-width:75ch}
+.links strong{color:var(--muted);font-size:14px}
+#atlas .links:last-child{border-top:1px solid var(--line);padding-top:8px;margin-top:22px;font-size:14px}
+#atlas .links strong{min-width:108px}
+#questions .links a[href^="#q"]{font-weight:600}
+footer.wrap{font-size:13px;margin-block:22px 32px}
+footer code{font-size:12px}
+@media(min-width:1024px){
+ #results article.direct{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:7px 16px;align-content:start;grid-template-rows:auto auto auto auto 1fr}
+ .direct .evidence{grid-column:2;grid-row:1/6}
+ #results article.direct .actions{margin-top:6px;align-self:start}
+}
+@media(max-width:1023px){
+ #results{grid-template-columns:minmax(0,1fr)}
+ .tabs a{padding-inline:9px}
+}
+@media(max-width:759px){
+ .wrap{padding-inline:12px}
+ .brand{padding:7px 0;gap:0}
+ .brand-side{gap:8px;font-size:13px}
+ .brand-side:last-child{flex-basis:100%;justify-content:space-between}
+ h1{font-size:23px}
+ h2{font-size:19px}
+ .wide{display:none}
+ input{font-size:16px;padding-inline:9px}
+ #clear{padding-inline:12px}
+ .tabs{margin-top:4px;justify-content:space-between;gap:0}
+ .tabs a{flex:1;text-align:center;padding:9px 3px;font-size:15px}
+ #destinations[open] summary{float:none}
+ #destinations summary{padding-block:9px}
+ #workspace{grid-template-columns:minmax(0,1fr);gap:10px}
+ main.wrap{margin-top:10px}
+ aside{padding:0 11px}
+ .facets{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .facets label:first-child{grid-column:1/-1}
+ .hints{padding-bottom:12px}
+ #chips{margin:0 0 6px}
+ .meta,.match{font-size:13px}
+ #status{margin-bottom:7px;font-size:16px}
+ #atlas .links strong{flex-basis:100%;padding-top:8px}
+ .links{gap:0 12px}
+ article,.reading-guide{padding:12px}
+ .evidence{padding:7px 10px}
+ #trailbar{margin-bottom:8px}
+}
+</style>
+</head>
+<body>
+<form role="search" autocomplete="off">
+<header>
+<div class="wrap">
+<div class="brand">
+  <div class="brand-side"><h1>LoogSeek</h1><span class="badge">地图试读版</span></div>
+  <div class="brand-side"><span>公司 424 · 原理 61</span><span>本地索引 / 正文联网 ↗</span></div>
+</div>
+<div class="lookup" id="lookup" hidden>
+  <input type="search" id="q" aria-label="查标题、术语、编号或核过的数字" placeholder="查编号、术语、核过的数字">
+  <button type="button" id="clear">清空</button>
+</div>
+<nav class="tabs" aria-label="从你想做的事开始">
+  <a id="find" href="#library"><span class="wide">我有线索 · </span>查资料</a>
+  <a href="#questions">按问题学<span class="wide"> · 六问与七种症状</span></a>
+  <a href="#evidence">核对证据<span class="wide"> · 对读与原表</span></a>
+</nav>
+<details id="destinations" open><summary>全仓地图</summary><nav class="links" aria-label="全仓地图">__DESTINATIONS__</nav></details>
+<div id="fallback">
+  本地搜索暂不可用。可在本页查六问、七种症状、对读与手核卡。完整原稿需联网，或在克隆的仓库中按链接里的相对路径查找。
+  <div class="links"><a href="#questions">六问目录</a><a href="#diagnose">保存超时怎么办？</a><a href="#same-work">R1 两种读法</a><a href="#cards">手核卡</a><a href="#library">五家公司</a><a href="#methods">核查记录</a></div>
+</div>
+</div>
+</header>
+<main class="wrap">
+<div id="trailbar" hidden><button id="back" type="button">返回刚才的位置</button></div>
+<div id="workspace" hidden>
+<aside><details id="filters" open><summary id="filter-label">筛选与示例</summary>
+<div class="facets">
+<label>范围<select id="scope"><option value="">全部资料</option><option value="llm">LLM 原理</option><option value="lab">公司档案</option></select></label>
+<label>公司<select id="lab"><option value="">全部公司</option><option>Anthropic</option><option>OpenAI</option><option>Google</option><option>DeepSeek</option><option value="Kimi">Kimi / Moonshot AI</option></select></label>
+<label>年份<select id="year"><option value="">全部年份</option>__YEARS__</select></label>
+<label>级别<select id="level"><option value="">全部级别</option><option value="A">A · 优先精读</option><option value="B">B · 按需查阅</option><option value="C">C · 速览</option><option value="X">X · 范围受限</option></select></label>
+<label>主类型<select id="kind"><option value="">全部类型</option><option value="R">R · 研究</option><option value="E">E · 工程</option><option value="G">G · 治理</option><option value="I">I · 指南</option><option value="P">P · 发布</option></select></label>
+</div>
+<details class="hints" open><summary>检索示例</summary>
+<div>
+<button type="button" data-query="长上下文">长上下文</button>
+<button type="button" data-query="KV cache">KV cache</button>
+<button type="button" data-query="失败恢复">失败恢复</button>
+<button type="button" data-query="DeepSeek-R1">DeepSeek-R1</button>
+<button type="button" data-query="长文找证据">长文找证据</button>
+<button type="button" data-query="双控制">双控制</button>
+__EXAMPLES__
+</div>
+</details>
+</details></aside>
+<section aria-label="检索结果">
+<div id="chips"></div><h2 id="status" aria-live="polite" tabindex="-1"></h2>
+<div id="guide" class="reading-guide"></div>
+<div id="results"></div>
+<div class="pagination"><button type="button" id="prev">上一页</button><span id="pages"></span><button type="button" id="next">下一页</button></div>
+</section>
+</div>
+<div id="atlas">__MAP__</div>
+</main>
+</form>
+<footer class="wrap">
+<p>按阅读编号计，不代表独立研究数。只搜标题、编号、术语、标题线索和少量手核词，不搜全文。X 表示核查范围受限。</p>
+<p>内容快照 <a target="_blank" rel="noopener noreferrer" href="__BASE__/llm-principles/round-12/README.md"><code id="content-commit">__CONTENT__</code></a></p>
+<p>试读版构建摘要 <code id="build-hash">__BUILD__</code></p>
+</footer>
+<script id="index-data" type="application/json">__DATA__</script>
+<script id="reading-guides" type="application/json">__GUIDES__</script>
+<script>__SEARCH__</script>
+<script>__PREVIEW__</script>
+</body>
+</html>
