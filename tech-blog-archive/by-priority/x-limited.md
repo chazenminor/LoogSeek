@@ -6,7 +6,7 @@
 
 **39 项**。只查书目、公开统计或治理边界。X 表示核查范围，不是低价值或全文技术精读。
 
-主类型 / Type：**R** 研究与评测 39。
+主类型 / Type：[R 研究与评测 39](by-type.md#type-r-x)。点类型看分组，点下方单篇编号查来源与验收。
 
 | 公司 / Lab | 2026 | 2025 | 2024 | 本级合计 |
 |---|---:|---:|---:|---:|
@@ -24,48 +24,48 @@
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2026-11-10 | R | [稀释有毒微调数据反而会增强其效果](../lab-reports/anthropic/2026-11-10-homeopathic-learning-diluting-poisoned-fine-tuning-data.md) · `MK-20261123-LR-115` |
-| 2026-10-20 | R | [Claude 设计抗蝎毒神经毒素的蛋白结合物（How Claude designed protein binders against scorpion neurotoxins）](../lab-reports/anthropic/2026-10-20-claude-scorpion-toxin-binder-design.md) · `MK-20261123-LR-128` |
-| 2026-10-19 | R | [用梯度路由把奖励作弊关进可切除的适配器：GRAFT](../lab-reports/anthropic/2026-10-19-graft-reducing-reward-hacking.md) · `MK-20261123-LR-109` |
-| 2026-10 | R | [自动化寻找“看起来无害、却能教出失齐模型”的训练数据](../lab-reports/anthropic/2026-10-automated-subtle-emergent-misalignment.md) · `MK-20261123-LR-108` |
-| 2026-10 | R | [用强化学习训练对齐审计员](../lab-reports/anthropic/2026-10-training-alignment-auditors-via-reinforcement-learning.md) · `MK-20261123-LR-111` |
-| 2026-08-21 | R | [Would This Change Your Answer? 用反事实实验评估对 LLM 行为的解释](../lab-reports/anthropic/2026-08-21-would-this-change-your-answer.md) · `MK-20261123-LR-105` |
-| 2026-07-08 | R | [Modular Pretraining Enables Access Control：模块化预训练实现访问控制（GRAM）](../lab-reports/anthropic/2026-07-08-modular-pretraining-enables-access-control.md) · `MK-20261123-LR-100` |
-| 2026-07 | R | [Agentic Misalignment in Summer 2026：智能体失齐的新案例](../lab-reports/anthropic/2026-07-agentic-misalignment-summer-2026.md) · `MK-20261123-LR-099` |
-| 2026-06-23 | R | [Diffuse AI Control on Fuzzy Tasks：在模糊任务上控制弥散式威胁](../lab-reports/anthropic/2026-06-23-diffuse-ai-control-on-fuzzy-tasks.md) · `MK-20261123-LR-097` |
-| 2026-05-19 | R | [SLEIGHT-Bench：找出 AI 监视器盲点的基准](../lab-reports/anthropic/2026-05-19-sleight-bench.md) · `MK-20261123-LR-096` |
-| 2026-04-24 | R | [Poisoning Fine-tuning Datasets of Constitutional Classifiers —— 给宪法分类器的微调数据下毒](../lab-reports/anthropic/2026-04-24-poisoning-fine-tuning-datasets-of-constitutional-classifiers.md) · `MK-20261123-LR-091` |
-| 2026-03-11 | R | [A3: An Automated Alignment Agent for Safety Finetuning —— 自动对齐 agent A3](../lab-reports/anthropic/2026-03-11-a3-automated-alignment-agent.md) · `MK-20261123-LR-086` |
-| 2026-03-10 | R | [AuditBench: Evaluating Alignment Auditing Techniques on Models with Hidden Behaviors —— 对齐审计基准 AuditBench](../lab-reports/anthropic/2026-03-10-auditbench.md) · `MK-20261123-LR-085` |
-| 2026-03 | R | [Abstractive Red-Teaming of Language Model Character —— 语言模型品格的抽象红队测试](../lab-reports/anthropic/2026-03-abstractive-red-teaming-of-language-model-character.md) · `MK-20261123-LR-084` |
-| 2026-03 | R | [Measuring and improving coding audit realism with deployment resources —— 用部署资源衡量并提升编码审计的真实性](../lab-reports/anthropic/2026-03-measuring-and-improving-coding-audit-realism.md) · `MK-20261123-LR-087` |
-| 2026-01-28 | R | [Pre-deployment auditing can catch an overt saboteur —— 部署前审计能抓住一个明目张胆的破坏者](../lab-reports/anthropic/2026-01-28-pre-deployment-auditing-can-catch-an-overt-saboteur.md) · `MK-20261123-LR-079` |
+| 2026-11-10 | R | [稀释有毒微调数据反而会增强其效果](../lab-reports/anthropic/2026-11-10-homeopathic-learning-diluting-poisoned-fine-tuning-data.md) · [`MK-20261123-LR-115`](by-type.md#lr-115) |
+| 2026-10-20 | R | [Claude 设计抗蝎毒神经毒素的蛋白结合物（How Claude designed protein binders against scorpion neurotoxins）](../lab-reports/anthropic/2026-10-20-claude-scorpion-toxin-binder-design.md) · [`MK-20261123-LR-128`](by-type.md#lr-128) |
+| 2026-10-19 | R | [用梯度路由把奖励作弊关进可切除的适配器：GRAFT](../lab-reports/anthropic/2026-10-19-graft-reducing-reward-hacking.md) · [`MK-20261123-LR-109`](by-type.md#lr-109) |
+| 2026-10 | R | [自动化寻找“看起来无害、却能教出失齐模型”的训练数据](../lab-reports/anthropic/2026-10-automated-subtle-emergent-misalignment.md) · [`MK-20261123-LR-108`](by-type.md#lr-108) |
+| 2026-10 | R | [用强化学习训练对齐审计员](../lab-reports/anthropic/2026-10-training-alignment-auditors-via-reinforcement-learning.md) · [`MK-20261123-LR-111`](by-type.md#lr-111) |
+| 2026-08-21 | R | [Would This Change Your Answer? 用反事实实验评估对 LLM 行为的解释](../lab-reports/anthropic/2026-08-21-would-this-change-your-answer.md) · [`MK-20261123-LR-105`](by-type.md#lr-105) |
+| 2026-07-08 | R | [Modular Pretraining Enables Access Control：模块化预训练实现访问控制（GRAM）](../lab-reports/anthropic/2026-07-08-modular-pretraining-enables-access-control.md) · [`MK-20261123-LR-100`](by-type.md#lr-100) |
+| 2026-07 | R | [Agentic Misalignment in Summer 2026：智能体失齐的新案例](../lab-reports/anthropic/2026-07-agentic-misalignment-summer-2026.md) · [`MK-20261123-LR-099`](by-type.md#lr-099) |
+| 2026-06-23 | R | [Diffuse AI Control on Fuzzy Tasks：在模糊任务上控制弥散式威胁](../lab-reports/anthropic/2026-06-23-diffuse-ai-control-on-fuzzy-tasks.md) · [`MK-20261123-LR-097`](by-type.md#lr-097) |
+| 2026-05-19 | R | [SLEIGHT-Bench：找出 AI 监视器盲点的基准](../lab-reports/anthropic/2026-05-19-sleight-bench.md) · [`MK-20261123-LR-096`](by-type.md#lr-096) |
+| 2026-04-24 | R | [Poisoning Fine-tuning Datasets of Constitutional Classifiers —— 给宪法分类器的微调数据下毒](../lab-reports/anthropic/2026-04-24-poisoning-fine-tuning-datasets-of-constitutional-classifiers.md) · [`MK-20261123-LR-091`](by-type.md#lr-091) |
+| 2026-03-11 | R | [A3: An Automated Alignment Agent for Safety Finetuning —— 自动对齐 agent A3](../lab-reports/anthropic/2026-03-11-a3-automated-alignment-agent.md) · [`MK-20261123-LR-086`](by-type.md#lr-086) |
+| 2026-03-10 | R | [AuditBench: Evaluating Alignment Auditing Techniques on Models with Hidden Behaviors —— 对齐审计基准 AuditBench](../lab-reports/anthropic/2026-03-10-auditbench.md) · [`MK-20261123-LR-085`](by-type.md#lr-085) |
+| 2026-03 | R | [Abstractive Red-Teaming of Language Model Character —— 语言模型品格的抽象红队测试](../lab-reports/anthropic/2026-03-abstractive-red-teaming-of-language-model-character.md) · [`MK-20261123-LR-084`](by-type.md#lr-084) |
+| 2026-03 | R | [Measuring and improving coding audit realism with deployment resources —— 用部署资源衡量并提升编码审计的真实性](../lab-reports/anthropic/2026-03-measuring-and-improving-coding-audit-realism.md) · [`MK-20261123-LR-087`](by-type.md#lr-087) |
+| 2026-01-28 | R | [Pre-deployment auditing can catch an overt saboteur —— 部署前审计能抓住一个明目张胆的破坏者](../lab-reports/anthropic/2026-01-28-pre-deployment-auditing-can-catch-an-overt-saboteur.md) · [`MK-20261123-LR-079`](by-type.md#lr-079) |
 
 ### Anthropic 2025
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2025-12-19 | R | [Bloom: an open source tool for automated behavioral evaluations —— 自动化行为评估的开源工具 Bloom](../lab-reports/anthropic/2025-12-19-bloom-automated-behavioral-evaluations.md) · `MK-20261123-LR-074` |
-| 2025-12-12 | R | [Open Source Replication of the Auditing Game Model Organism —— 审计游戏模型生物的开源复现](../lab-reports/anthropic/2025-12-12-open-source-replication-auditing-game-model-organism.md) · `MK-20261123-LR-077` |
-| 2025-11-25 | R | [Evaluating honesty and lie detection techniques on a diverse suite of dishonest models —— 在一组多样的说谎模型上评估诚实与测谎技术](../lab-reports/anthropic/2025-11-25-evaluating-honesty-and-lie-detection-techniques.md) · `MK-20261123-LR-070` |
-| 2025-11-21 | R | [From Shortcuts to Sabotage: Natural Emergent Misalignment from Reward Hacking —— 从走捷径到搞破坏：生产强化学习中奖励骇取导致的自然涌现性错位](../lab-reports/anthropic/2025-11-21-emergent-misalignment-from-reward-hacking-in-production-rl.md) · `MK-20261123-LR-069` |
-| 2025-08-27 | R | [Findings from a Pilot Anthropic–OpenAI Alignment Evaluation Exercise —— 一次 Anthropic 与 OpenAI 对齐评估试点练习的发现](../lab-reports/anthropic/2025-08-27-findings-from-a-pilot-anthropic-openai-alignment-evaluation-exercise.md) · `MK-20261123-LR-062` |
-| 2025-08-19 | R | [Enhancing Model Safety through Pretraining Data Filtering —— 通过预训练数据过滤提升模型安全性](../lab-reports/anthropic/2025-08-19-enhancing-model-safety-through-pretraining-data-filtering.md) · `MK-20261123-LR-061` |
-| 2025-07-24 | R | [Building and Evaluating Alignment Auditing Agents —— 构建并评估对齐审计 agent](../lab-reports/anthropic/2025-07-24-building-and-evaluating-alignment-auditing-agents.md) · `MK-20261123-LR-060` |
-| 2025-06-22 | R | [Why Do Some Language Models Fake Alignment While Others Don't? —— 为什么有些语言模型会伪装对齐，而有些不会？](../lab-reports/anthropic/2025-06-22-why-do-some-language-models-fake-alignment.md) · `MK-20261123-LR-055` |
-| 2025-06-20 | R | [Agentic Misalignment: How LLMs Could Be Insider Threats —— 智能体错位：语言模型如何成为内部威胁](../lab-reports/anthropic/2025-06-20-agentic-misalignment.md) · `MK-20261123-LR-054` |
-| 2025-03-13 | R | [Auditing language models for hidden objectives —— 审计语言模型的隐藏目标](../lab-reports/anthropic/2025-03-13-auditing-language-models-for-hidden-objectives.md) · `MK-20261123-LR-035` |
-| 2025-02-03 | R | [Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming —— 宪法分类器：防御通用越狱攻击](../lab-reports/anthropic/2025-02-03-constitutional-classifiers.md) · `MK-20261123-LR-029` |
+| 2025-12-19 | R | [Bloom: an open source tool for automated behavioral evaluations —— 自动化行为评估的开源工具 Bloom](../lab-reports/anthropic/2025-12-19-bloom-automated-behavioral-evaluations.md) · [`MK-20261123-LR-074`](by-type.md#lr-074) |
+| 2025-12-12 | R | [Open Source Replication of the Auditing Game Model Organism —— 审计游戏模型生物的开源复现](../lab-reports/anthropic/2025-12-12-open-source-replication-auditing-game-model-organism.md) · [`MK-20261123-LR-077`](by-type.md#lr-077) |
+| 2025-11-25 | R | [Evaluating honesty and lie detection techniques on a diverse suite of dishonest models —— 在一组多样的说谎模型上评估诚实与测谎技术](../lab-reports/anthropic/2025-11-25-evaluating-honesty-and-lie-detection-techniques.md) · [`MK-20261123-LR-070`](by-type.md#lr-070) |
+| 2025-11-21 | R | [From Shortcuts to Sabotage: Natural Emergent Misalignment from Reward Hacking —— 从走捷径到搞破坏：生产强化学习中奖励骇取导致的自然涌现性错位](../lab-reports/anthropic/2025-11-21-emergent-misalignment-from-reward-hacking-in-production-rl.md) · [`MK-20261123-LR-069`](by-type.md#lr-069) |
+| 2025-08-27 | R | [Findings from a Pilot Anthropic–OpenAI Alignment Evaluation Exercise —— 一次 Anthropic 与 OpenAI 对齐评估试点练习的发现](../lab-reports/anthropic/2025-08-27-findings-from-a-pilot-anthropic-openai-alignment-evaluation-exercise.md) · [`MK-20261123-LR-062`](by-type.md#lr-062) |
+| 2025-08-19 | R | [Enhancing Model Safety through Pretraining Data Filtering —— 通过预训练数据过滤提升模型安全性](../lab-reports/anthropic/2025-08-19-enhancing-model-safety-through-pretraining-data-filtering.md) · [`MK-20261123-LR-061`](by-type.md#lr-061) |
+| 2025-07-24 | R | [Building and Evaluating Alignment Auditing Agents —— 构建并评估对齐审计 agent](../lab-reports/anthropic/2025-07-24-building-and-evaluating-alignment-auditing-agents.md) · [`MK-20261123-LR-060`](by-type.md#lr-060) |
+| 2025-06-22 | R | [Why Do Some Language Models Fake Alignment While Others Don't? —— 为什么有些语言模型会伪装对齐，而有些不会？](../lab-reports/anthropic/2025-06-22-why-do-some-language-models-fake-alignment.md) · [`MK-20261123-LR-055`](by-type.md#lr-055) |
+| 2025-06-20 | R | [Agentic Misalignment: How LLMs Could Be Insider Threats —— 智能体错位：语言模型如何成为内部威胁](../lab-reports/anthropic/2025-06-20-agentic-misalignment.md) · [`MK-20261123-LR-054`](by-type.md#lr-054) |
+| 2025-03-13 | R | [Auditing language models for hidden objectives —— 审计语言模型的隐藏目标](../lab-reports/anthropic/2025-03-13-auditing-language-models-for-hidden-objectives.md) · [`MK-20261123-LR-035`](by-type.md#lr-035) |
+| 2025-02-03 | R | [Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming —— 宪法分类器：防御通用越狱攻击](../lab-reports/anthropic/2025-02-03-constitutional-classifiers.md) · [`MK-20261123-LR-029`](by-type.md#lr-029) |
 
 ### Anthropic 2024
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2024-12-18 | R | [Alignment Faking in Large Language Models —— 大语言模型中的假装对齐](../lab-reports/anthropic/2024-12-18-alignment-faking.md) · `MK-20261123-LR-025` |
-| 2024-10-18 | R | [Sabotage Evaluations for Frontier Models —— 前沿模型的破坏行为评估](../lab-reports/anthropic/2024-10-18-sabotage-evaluations.md) · `MK-20261123-LR-016` |
-| 2024-06-17 | R | [Sycophancy to subterfuge: Investigating reward tampering in language models —— 从媚俗到暗箱操作：研究语言模型中的奖励篡改](../lab-reports/anthropic/2024-06-17-reward-tampering.md) · `MK-20261123-LR-004` |
-| 2024-04-23 | R | [Simple probes can catch sleeper agents —— 简单的探针就能抓住潜伏特工](../lab-reports/anthropic/2024-04-23-probes-catch-sleeper-agents.md) · `MK-20261123-LR-007` |
-| 2024-04-02 | R | [Many-shot Jailbreaking（多样本越狱 jailbreaking）](../lab-reports/anthropic/2024-04-02-many-shot-jailbreaking.md) · `MK-20261123-LR-002` |
+| 2024-12-18 | R | [Alignment Faking in Large Language Models —— 大语言模型中的假装对齐](../lab-reports/anthropic/2024-12-18-alignment-faking.md) · [`MK-20261123-LR-025`](by-type.md#lr-025) |
+| 2024-10-18 | R | [Sabotage Evaluations for Frontier Models —— 前沿模型的破坏行为评估](../lab-reports/anthropic/2024-10-18-sabotage-evaluations.md) · [`MK-20261123-LR-016`](by-type.md#lr-016) |
+| 2024-06-17 | R | [Sycophancy to subterfuge: Investigating reward tampering in language models —— 从媚俗到暗箱操作：研究语言模型中的奖励篡改](../lab-reports/anthropic/2024-06-17-reward-tampering.md) · [`MK-20261123-LR-004`](by-type.md#lr-004) |
+| 2024-04-23 | R | [Simple probes can catch sleeper agents —— 简单的探针就能抓住潜伏特工](../lab-reports/anthropic/2024-04-23-probes-catch-sleeper-agents.md) · [`MK-20261123-LR-007`](by-type.md#lr-007) |
+| 2024-04-02 | R | [Many-shot Jailbreaking（多样本越狱 jailbreaking）](../lab-reports/anthropic/2024-04-02-many-shot-jailbreaking.md) · [`MK-20261123-LR-002`](by-type.md#lr-002) |
 
 ## OpenAI
 
@@ -75,16 +75,16 @@
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2026-11-20 | R | [MedChemBench: Evaluating complex multimodal reasoning in medicinal chemistry（MedChemBench：评估药物化学中的复杂多模态推理）](../lab-reports/openai/2026-11-20-medchembench.md) · `MK-20261123-LR-276` |
-| 2026-11-10 | R | [What affects chain-of-thought monitorability across the model lifecycle?（是什么在影响思维链可监控性？——贯穿模型生命周期的因素）](../lab-reports/openai/2026-11-10-what-affects-cot-monitorability.md) · `MK-20261123-LR-271` |
-| 2026-11-06 | R | [BioBasicsBench: Measuring how AI agents handle everyday wet-lab science（BioBasicsBench：衡量 AI 智能体如何处理日常湿实验室科学）](../lab-reports/openai/2026-11-06-biobasicsbench.md) · `MK-20261123-LR-269` |
-| 2026-10-21 | R | [Using thousands of AI agents to uncover new leads in biological data（用数千个 AI 智能体在生物数据里发现新线索）](../lab-reports/openai/2026-10-21-thousands-of-ai-agents-biological-data.md) · `MK-20261123-LR-263` |
+| 2026-11-20 | R | [MedChemBench: Evaluating complex multimodal reasoning in medicinal chemistry（MedChemBench：评估药物化学中的复杂多模态推理）](../lab-reports/openai/2026-11-20-medchembench.md) · [`MK-20261123-LR-276`](by-type.md#lr-276) |
+| 2026-11-10 | R | [What affects chain-of-thought monitorability across the model lifecycle?（是什么在影响思维链可监控性？——贯穿模型生命周期的因素）](../lab-reports/openai/2026-11-10-what-affects-cot-monitorability.md) · [`MK-20261123-LR-271`](by-type.md#lr-271) |
+| 2026-11-06 | R | [BioBasicsBench: Measuring how AI agents handle everyday wet-lab science（BioBasicsBench：衡量 AI 智能体如何处理日常湿实验室科学）](../lab-reports/openai/2026-11-06-biobasicsbench.md) · [`MK-20261123-LR-269`](by-type.md#lr-269) |
+| 2026-10-21 | R | [Using thousands of AI agents to uncover new leads in biological data（用数千个 AI 智能体在生物数据里发现新线索）](../lab-reports/openai/2026-10-21-thousands-of-ai-agents-biological-data.md) · [`MK-20261123-LR-263`](by-type.md#lr-263) |
 
 ### OpenAI 2025
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2025-08 | R | [Estimating Worst-Case Frontier Risks of Open-Weight LLMs / 估计开源权重 LLM 的最坏情况前沿风险](../lab-reports/openai/2025-08-estimating-worst-case-frontier-risks.md) · `MK-20261123-LR-230` |
+| 2025-08 | R | [Estimating Worst-Case Frontier Risks of Open-Weight LLMs / 估计开源权重 LLM 的最坏情况前沿风险](../lab-reports/openai/2025-08-estimating-worst-case-frontier-risks.md) · [`MK-20261123-LR-230`](by-type.md#lr-230) |
 
 ## Google
 
@@ -94,7 +94,7 @@
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2024-09-05 | R | [AlphaProteo / AlphaProteo generates novel proteins for biology and health research](../lab-reports/google/2024-09-05-alphaproteo.md) · `MK-20261123-LR-423` |
-| 2024-05-08 | R | [AlphaFold 3 predicts the structure and interactions of all of life's molecules / AlphaFold 3：预测生命分子的结构与相互作用](../lab-reports/google/2024-05-08-alphafold-3.md) · `MK-20261123-LR-407` |
+| 2024-09-05 | R | [AlphaProteo / AlphaProteo generates novel proteins for biology and health research](../lab-reports/google/2024-09-05-alphaproteo.md) · [`MK-20261123-LR-423`](by-type.md#lr-423) |
+| 2024-05-08 | R | [AlphaFold 3 predicts the structure and interactions of all of life's molecules / AlphaFold 3：预测生命分子的结构与相互作用](../lab-reports/google/2024-05-08-alphafold-3.md) · [`MK-20261123-LR-407`](by-type.md#lr-407) |
 
 [返回功能目录 / Quick Jump](../quick-jump.md)

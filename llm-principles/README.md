@@ -1,21 +1,136 @@
 # LLM 原理地图：从预测下一个词元到完成一项任务
 
-**范围：2017 至 2026-12-15。** 以技术问题组织论文，不把发布时间当成技术继承关系。这里讲原理，独立于公司档案与其复核批次。
+[LoogSeek 首页](../README.md) › [全仓索引](../catalog/README.md) › **LLM 原理 · Principles**　｜　[公司档案](../tech-blog-archive/README.md) · [前沿实验室](../frontier-labs/README.md)
 
-[精读书单](reading-list.md) · [各轮精读](#各轮精读) · [故障诊断地图](round-12/README.md) · [检索入口](../reader/README.md) · [① 架构与训练](readings/01-architecture-training.md) · [② 后训练与推理](readings/02-post-training-reasoning.md) · [③ 推理系统](readings/03-inference-systems.md) · [其他前沿实验室](../frontier-labs/README.md)
+**61 项精读，2017 至 2026-12-15。** 前三轮覆盖[原书单 35 项](reading-list.md)，第四至十一轮补充 26 项，第十二轮用财报题整合前十一轮，不新增论文。按编号计，和公司档案分开。
+
+[六问索引](#questions) · [按症状排查](#diagnose) · [各轮精读](#各轮精读) · [学习路线图](#先拿一道题走遍地图) · [最小实验](#阅读时的最小实验)
+
+**查编号**：在本页按 Ctrl+F 或 ⌘F，点击篇名直达讲解。查完整目录用[原理总表](../catalog/README.md#principles)，跨库查术语用[检索入口](../reader/README.md)。
+
+<a name="questions"></a>
+
+## 六问索引 | Questions
+
+| 想弄懂什么 | 先分清哪两件事 |
+| --- | --- |
+| [01 · 模型究竟看见了什么？](#q1) | 资料在原件里，还是进了模型输入？ |
+| [02 · 大模型怎样学出来？](#q2) | 每秒处理的样本多，还是一次更新耗时短？ |
+| [03 · 信息怎样跨长度与模态传递？](#q3) | 能找回支撑句，还是能按顺序更新答案？ |
+| [04 · 为什么给出这个答案？](#q4) | 候选里有正确答案，还是能挑中它？ |
+| [05 · 服务到底快在哪里？](#q5) | 单个内核快，还是整项任务快？ |
+| [06 · 怎样证明事情办完了？](#q6) | 助手说已保存，还是文件真的符合要求？ |
+
+<a name="diagnose"></a>
+
+## 按症状排查 | Diagnose
+
+[两份财报例题](round-12/README.md#例题)中，用 120 还是 135 作分母，连增长排名都会翻转。下面七条直接跳到第十二轮的对照实验设计，例题不是模型实测。
+
+| 看到的现象 | 先查哪一步 |
+| --- | --- |
+| 引用了真实数字，漏掉决定口径的附注 | [证据：附注进了输入吗？](round-12/README.md#证据) |
+| 已看到 135，仍选 120 | [规则：用的是哪一版比较数？](round-12/README.md#规则) |
+| 取数正确，增长率或名次不对 | [计算：是算式错，还是挑错答案？](round-12/README.md#计算) |
+| 结论正确，写错文件 | [操作：实际写到了哪里？](round-12/README.md#操作) |
+| 保存超时，不确定能否重试 | [恢复：缺的是写入还是回执？](round-12/README.md#恢复) |
+| 文件已生成，仍不能交差 | [验收：最后一次修改后谁读回了什么？](round-12/README.md#验收) |
+| 生成更快，按时交付反而更少 | [延迟：时间花在等待、生成还是核验？](round-12/README.md#延迟) |
+
+[故障诊断地图](round-12/README.md) · [复制记录表](round-12/README.md#记录) · [按环节查 61 项](round-12/README.md#索引) · [回到六问](#questions)
+
+## 按问题精读 | Readings
+
+点击每问开头的案例可直达具体小节。合读的两个编号可能指向同一节；公司对照不计入 61 项。
+
+<a name="q1"></a>
+
+### 01 · 模型究竟看见了什么？（10 项）
+
+**蓝杯价目表** · [模型报了昨天的价格。它拿错了表，还是看错了行？](round-02/02-retrieval-vision.md#回到蓝杯怎么分清是哪一步出了错)
+
+- **分词与位置**　[D01 SentencePiece](round-04/d01-sentencepiece.md) · [D02 分词器评估](round-04/d02-tokenizer-evaluation.md) · [A08 RoPE](readings/01-architecture-training.md#a08rope怎样在点积里装进距离)
+- **可见范围与预测**　[A01 Transformer](readings/01-architecture-training.md#a01注意力把回看哪里和带回什么拆开) · [A04 BERT](round-02/01-objectives-data.md#a04bert为什么能看右边却不能直接照抄) · [A05 GPT](readings/01-architecture-training.md#a05a02把各种任务放入同一个续写接口) · [A02 GPT-3](readings/01-architecture-training.md#a05a02把各种任务放入同一个续写接口)
+- **检索、视觉与历史状态**　[A10 RAG](round-02/02-retrieval-vision.md#a10rag先平均再相乘和先相乘再平均) · [A12 LLaVA](round-02/02-retrieval-vision.md#a12llava给语言模型装一个视觉转接头) · [A11 Olmo Hybrid](round-03/a11-olmo-hybrid.md)
+
+[回到六问](#questions) · [同节合读说明](../reader/compare.md#shared)
+
+<a name="q2"></a>
+
+### 02 · 大模型怎样学出来？（10 项）
+
+**Megatron-LM §5** · [同一次计时，按论文口径算出的 52.38% 与换算的 39.3% 各计入了哪些运算？](round-04/d04-megatron-lm.md#5复算-502-pflops同一次计时为什么既能算出-52也能算出-39)
+
+- **规模与专家**　[A06 Scaling Laws](readings/01-architecture-training.md#a06a03有限算力是模型大一点还是多读一点) · [A03 Chinchilla](readings/01-architecture-training.md#a06a03有限算力是模型大一点还是多读一点) · [A07 Switch](readings/01-architecture-training.md#a07a13moe有八位专家每次请两位) · [A13 Mixtral](readings/01-architecture-training.md#a07a13moe有八位专家每次请两位)
+- **数据与优化**　[A09 DCLM](round-02/01-objectives-data.md#a09dclm为什么加进好书成绩反而下降) · [G03 FineWeb](round-07/g03-fineweb.md) · [G01 AdamW](round-07/g01-adamw.md) · [G02 Muon](round-07/g02-muon.md)
+- **并行训练**　[D03 ZeRO](round-04/d03-zero.md) · [D04 Megatron-LM](round-04/d04-megatron-lm.md)
+
+[回到六问](#questions) · [原始书单与前置知识](reading-list.md)
+
+<a name="q3"></a>
+
+### 03 · 信息怎样跨长度与模态传递？（11 项）
+
+**BABILong §4** · [QA1 长度 128K：单句检索前五命中率 98%，这批题最后答对了多少？](round-05/e03-babilong.md#4--句子找到了事件的先后还在吗)
+
+- **图像、音频与视频**　[F01 Chameleon](round-06/f01-chameleon.md) · [F02 Transfusion](round-06/f02-transfusion.md) · [F03 Qwen2.5-Omni](round-06/f03-qwen2-5-omni.md)
+- **长文检索与组合**　[E01 RULER](round-05/e01-ruler.md) · [E02 NoLiMa](round-05/e02-nolima.md) · [E03 BABILong](round-05/e03-babilong.md) · [E04 LongBench v2](round-05/e04-longbench-v2.md)
+- **示例学习与机制检验**　[J01 归纳头](round-10/j01-induction-heads.md) · [J02 函数向量](round-10/j02-function-vectors.md) · [J03 注意力头干预](round-10/j03-which-heads.md) · [H03 稀疏特征回路](round-08/h03-sparse-feature-circuits.md)
+
+[回到六问](#questions) · [长文找证据：从公司档案到评测](../reader/compare.md#long-context)
+
+<a name="q4"></a>
+
+### 04 · 为什么给出这个答案？（10 项）
+
+**DeepSeek-R1 §5** · [同是 86.7%，究竟是哪个模型、哪一版、几份答案投票？](round-03/b03-deepseek-r1.md#5同一个-867可能是哪一次答题)
+
+- **偏好与解释**　[B01 InstructGPT](readings/02-post-training-reasoning.md#b01instructgpt预测文本不等于选出有用答案) · [B02 DPO](readings/02-post-training-reasoning.md#b02dpo能否不单独训练一位评分老师) · [B11 解释忠实性](readings/02-post-training-reasoning.md#b11过程文字能否解释模型为什么这样答)
+- **生成与审核**　[B04 推理时计算](readings/02-post-training-reasoning.md#b04推理时计算多找几条路还是沿原路检查) · [B05 CoT](round-02/03-reasoning-verification.md#b05给模型看什么样的小票) · [B06 Self-Consistency](round-02/03-reasoning-verification.md#b06五张小票按哪一栏投票) · [B07 逐步验证](round-02/03-reasoning-verification.md#b07把票数换成审核分能救回少数派吗)
+- **奖励与样本**　[B03 DeepSeek-R1](round-03/b03-deepseek-r1.md) · [B08 DAPO](round-03/b08-dapo.md) · [B12 Olmicro](round-03/b12-olmicro.md)
+
+[回到六问](#questions) · [同一报告，评测与训练怎么对读](../reader/compare.md)
+
+<a name="q5"></a>
+
+### 05 · 服务到底快在哪里？（10 项）
+
+**公司对照 · Gemma 3n §5.1** · [同一台 S24 Ultra 从 CPU 换到 GPU，预填充和解码都变快了吗？](../tech-blog-archive/lab-reports/google/2025-06-26-gemma-3n-developer-guide.md#51-有条件的实测同机同一测试窗口里prefill-和-decode-确实不同)
+
+- **计算与存储**　[C01 FlashAttention](readings/03-inference-systems.md#flashattention桌上只放得下一页怎样算对加权平均) · [C08 FlashAttention-4](round-03/c08-flashattention4.md) · [C02 PagedAttention](readings/03-inference-systems.md#pagedattention书不必放在一整排连续书架) · [C04 GQA](round-02/05-serving.md#c04gqa同一份价目表不必每人各存一份)
+- **压缩与解码**　[C05 AWQ](round-03/c05-awq.md) · [C09 KIVI](readings/03-inference-systems.md#kivi同样压到-2-位键和值为什么要横竖分开) · [C03 投机解码](readings/03-inference-systems.md#投机解码大模型怎样批改草稿才不偏)
+- **调度与复用**　[C06 Sarathi-Serve](round-02/05-serving.md#c06sarathi-serve把长输入切块让旧请求继续说话) · [C07 DistServe](round-02/05-serving.md#c07distserve分成两条队伍还得交接资料) · [C10 SGLang](round-03/c10-sglang.md)
+
+[回到六问](#questions) · [查交付延迟](round-12/README.md#延迟)
+
+<a name="q6"></a>
+
+### 06 · 怎样证明事情办完了？（10 项）
+
+**τ-bench §5** · [同样试四次，「至少一次成功」和「每次都成功」为何能给出相反判断？](round-08/h02-tau-bench.md#5同样四次尝试为什么一个分数升另一个降)
+
+- **评测版本与可靠性**　[B09 LiveBench](round-02/04-benchmarks-agents.md#b09livebench先把考卷和计分办法钉住) · [B10 τ²-Bench](round-02/04-benchmarks-agents.md#b10τ-bench答得像完成了不等于世界变对了) · [H01 METR 时间跨度](round-08/h01-metr-time-horizon.md) · [H02 τ-bench](round-08/h02-tau-bench.md)
+- **从观察到操作**　[K01 SeeClick](round-11/k01-seeclick.md) · [K02 VisualWebArena](round-11/k02-visualwebarena.md) · [K03 AndroidWorld](round-11/k03-androidworld.md)
+- **重试与状态核验**　[I01 Reflexion](round-09/i01-reflexion.md) · [I02 ToolSandbox](round-09/i02-toolsandbox.md) · [I03 AgentFaultBench](round-09/i03-agentfaultbench.md)
+
+[回到六问](#questions) · [复制核验记录表](round-12/README.md#记录)
 
 ## 各轮精读
 
-- [第三轮：补齐原书单 35/35](round-03/README.md)
-- [第四轮：分词与训练并行](round-04/README.md)
-- [第五轮：长上下文证据诊断](round-05/README.md)
-- [第六轮：原生多模态](round-06/README.md)
-- [第七轮：优化器与训练数据](round-07/README.md)
-- [第八轮：长任务、工具可靠性与可解释性](round-08/README.md)
-- [第九轮：重试、过程约束与状态核验](round-09/README.md)
-- [第十轮：示例怎样传递规则](round-10/README.md)
-- [第十一轮：从看见按钮到做完事情](round-11/README.md)
-- [第十二轮整合：从症状定位故障](round-12/README.md)
+- 第一轮（16 项）：[① 架构与训练](readings/01-architecture-training.md) · [② 后训练与推理](readings/02-post-training-reasoning.md) · [③ 推理系统](readings/03-inference-systems.md)
+- [第二轮：价目表的答案对了，证据也对吗？](round-02/README.md)（12 项）
+- [第三轮：补齐原书单 35/35](round-03/README.md)（7 项）
+- [第四轮：分词与训练并行](round-04/README.md)（D01–D04）
+- [第五轮：长上下文证据诊断](round-05/README.md)（E01–E04）
+- [第六轮：原生多模态](round-06/README.md)（F01–F03）
+- [第七轮：优化器与训练数据](round-07/README.md)（G01–G03）
+- [第八轮：长任务、工具可靠性与可解释性](round-08/README.md)（H01–H03）
+- [第九轮：重试、过程约束与状态核验](round-09/README.md)（I01–I03）
+- [第十轮：示例怎样传递规则](round-10/README.md)（J01–J03）
+- [第十一轮：从看见按钮到做完事情](round-11/README.md)（K01–K03）
+- [第十二轮整合：从症状定位故障](round-12/README.md)（不新增论文）
+
+[分组书单与精读标准](reading-list.md#三组共用的验收标准) · [回到六问](#questions)
 
 ## 先拿一道题走遍地图
 
@@ -91,3 +206,5 @@ $$
 回到财报题：保持问题和答案不变，依次给模型原始文档、正确段落、整理好的数值、计算器。每轮只改一项，分别记录取数正确率、计算正确率、引用支持率、延迟和成本。再把正确段落从开头挪到中间，参照 [Lost in the Middle](https://arxiv.org/abs/2307.03172) 检查位置效应。这样才能判断下一步该改检索、模型，还是工具。
 
 [第五轮：长上下文证据诊断](round-05/README.md)把这个实验拆成三步：证据是否完整进入输入、模型是否找齐证据、给齐后是否能组合出正确判决。
+
+[回到六问](#questions) · [按症状排查](#diagnose) · [各轮精读](#各轮精读) · [全仓索引](../catalog/README.md)

@@ -49,7 +49,14 @@ def graph(manifest):
     keys = "id short url head lab date title zh level kind evidence conclusion limit group".split()
 
     def identity(rows):
-        return {r["id"]: tuple(r.get(k) for k in keys) for r in rows}
+        # A new GitHub navigation commit repins reader links, not reading identities.
+        # Compare each exact repo path/fragment and separately verify the new content pin.
+        def locator(value):
+            if isinstance(value, str):
+                return re.sub(r"^(https://github\.com/chazenminor/LoogSeek/blob/)[0-9a-f]{40}/",
+                              r"\g<1>{source}/", value)
+            return value
+        return {r["id"]: tuple(locator(r.get(k)) for k in keys) for r in rows}
 
     rows = manifest["readings"]
     require(len(rows) == 485 and identity(rows) == identity(old_items), "D1 reading identities changed")

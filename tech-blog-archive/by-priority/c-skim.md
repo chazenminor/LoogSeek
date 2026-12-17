@@ -6,7 +6,7 @@
 
 **67 项**。追踪产品变化、示例和演示。能演示一项功能，不代表已证明普遍有效。
 
-主类型 / Type：**E** 工程与模型 13 · **I** 指南与观点 8 · **P** 产品与演示 46。
+主类型 / Type：[E 工程与模型 13](by-type.md#type-e-c) · [I 指南与观点 8](by-type.md#type-i-c) · [P 产品与演示 46](by-type.md#type-p-c)。点类型看分组，点下方单篇编号查来源与验收。
 
 | 公司 / Lab | 2026 | 2025 | 2024 | 本级合计 |
 |---|---:|---:|---:|---:|
@@ -24,31 +24,31 @@
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2026-12-10 | P | [49 万人说了什么？从开放访谈到可复核的 AI 需求地图](../lab-reports/anthropic/2026-12-10-your-thoughts-on-ai.md) · `MK-20261213-LR-144` |
-| 2026-12-03 | P | [同一天的三个比例：美国中期选举期间，Claude 用户问了什么？](../lab-reports/anthropic/2026-12-03-2026-midterms.md) · `MK-20261213-LR-142` |
-| 2026-10-27 | I | [AI 智能体如何影响专家的判断（How AI agents shape experts' judgment calls）](../lab-reports/anthropic/2026-10-27-agents-judgment-calls.md) · `MK-20261123-LR-125` |
-| 2026-09-24 | E | [Project Swap：当智能体替我们交易时会发生什么？](../lab-reports/anthropic/2026-09-24-project-swap.md) · `MK-20261123-LR-124` |
-| 2026-06-16 | I | [Claude Code 在实践中是怎么被使用的（How Claude Code is used in practice）](../lab-reports/anthropic/2026-06-16-claude-code-expertise.md) · `MK-20261123-LR-126` |
-| 2026-02-05 | E | [用并行的多个 Claude 构建一个 C 编译器](../lab-reports/anthropic/2026-02-05-building-a-c-compiler-with-parallel-claudes.md) · `MK-20261123-LR-112` |
+| 2026-12-10 | P | [49 万人说了什么？从开放访谈到可复核的 AI 需求地图](../lab-reports/anthropic/2026-12-10-your-thoughts-on-ai.md) · [`MK-20261213-LR-144`](by-type.md#lr-144) |
+| 2026-12-03 | P | [同一天的三个比例：美国中期选举期间，Claude 用户问了什么？](../lab-reports/anthropic/2026-12-03-2026-midterms.md) · [`MK-20261213-LR-142`](by-type.md#lr-142) |
+| 2026-10-27 | I | [AI 智能体如何影响专家的判断（How AI agents shape experts' judgment calls）](../lab-reports/anthropic/2026-10-27-agents-judgment-calls.md) · [`MK-20261123-LR-125`](by-type.md#lr-125) |
+| 2026-09-24 | E | [Project Swap：当智能体替我们交易时会发生什么？](../lab-reports/anthropic/2026-09-24-project-swap.md) · [`MK-20261123-LR-124`](by-type.md#lr-124) |
+| 2026-06-16 | I | [Claude Code 在实践中是怎么被使用的（How Claude Code is used in practice）](../lab-reports/anthropic/2026-06-16-claude-code-expertise.md) · [`MK-20261123-LR-126`](by-type.md#lr-126) |
+| 2026-02-05 | E | [用并行的多个 Claude 构建一个 C 编译器](../lab-reports/anthropic/2026-02-05-building-a-c-compiler-with-parallel-claudes.md) · [`MK-20261123-LR-112`](by-type.md#lr-112) |
 
 ### Anthropic 2025
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2025-10-06 | I | [Petri: An open-source auditing tool to accelerate AI safety research —— Petri：加速 AI 安全研究的开源审计工具](../lab-reports/anthropic/2025-10-06-petri-open-source-auditing-tool.md) · `MK-20261123-LR-063` |
-| 2025-05-29 | I | [Open-Sourcing Circuit-Tracing Tools —— 开源电路追踪工具](../lab-reports/anthropic/2025-05-29-open-sourcing-circuit-tracing-tools.md) · `MK-20261123-LR-053` |
-| 2025-04-18 | I | [Claude Code: Best practices for agentic coding —— Claude Code：智能体编码最佳实践](../lab-reports/anthropic/2025-04-18-claude-code-best-practices.md) · `MK-20261123-LR-043` |
-| 2025-02-24 | P | [Claude 3.7 Sonnet and Claude Code —— Claude 3.7 Sonnet 与 Claude Code](../lab-reports/anthropic/2025-02-24-claude-3-7-sonnet-and-claude-code.md) · `MK-20261123-LR-032` |
+| 2025-10-06 | I | [Petri: An open-source auditing tool to accelerate AI safety research —— Petri：加速 AI 安全研究的开源审计工具](../lab-reports/anthropic/2025-10-06-petri-open-source-auditing-tool.md) · [`MK-20261123-LR-063`](by-type.md#lr-063) |
+| 2025-05-29 | I | [Open-Sourcing Circuit-Tracing Tools —— 开源电路追踪工具](../lab-reports/anthropic/2025-05-29-open-sourcing-circuit-tracing-tools.md) · [`MK-20261123-LR-053`](by-type.md#lr-053) |
+| 2025-04-18 | I | [Claude Code: Best practices for agentic coding —— Claude Code：智能体编码最佳实践](../lab-reports/anthropic/2025-04-18-claude-code-best-practices.md) · [`MK-20261123-LR-043`](by-type.md#lr-043) |
+| 2025-02-24 | P | [Claude 3.7 Sonnet and Claude Code —— Claude 3.7 Sonnet 与 Claude Code](../lab-reports/anthropic/2025-02-24-claude-3-7-sonnet-and-claude-code.md) · [`MK-20261123-LR-032`](by-type.md#lr-032) |
 
 ### Anthropic 2024
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2024-10-22 | P | [Introducing computer use, a new Claude 3.5 Sonnet, and Claude 3.5 Haiku —— 推出 computer use、新版 Claude 3.5 Sonnet 与 Claude 3.5 Haiku](../lab-reports/anthropic/2024-10-22-computer-use-models.md) · `MK-20261123-LR-017` |
-| 2024-10-22 | I | [Developing a computer use model —— 开发 computer use 模型](../lab-reports/anthropic/2024-10-22-developing-computer-use.md) · `MK-20261123-LR-018` |
-| 2024-10-08 | P | [美国大选准备情况](../lab-reports/anthropic/2024-10-08-us-elections-readiness.md) · `MK-20261123-LR-123` |
-| 2024-05-23 | P | [Golden Gate Claude —— 把“金门大桥”特征调大之后，Claude 开始满口金门大桥](../lab-reports/anthropic/2024-05-23-golden-gate-claude.md) · `MK-20261123-LR-008` |
-| 2024-03-13 | P | [Claude 3 Haiku：我们最快的模型 / Claude 3 Haiku: our fastest model yet](../lab-reports/anthropic/2024-03-13-claude-3-haiku.md) · `MK-20261123-LR-122` |
+| 2024-10-22 | P | [Introducing computer use, a new Claude 3.5 Sonnet, and Claude 3.5 Haiku —— 推出 computer use、新版 Claude 3.5 Sonnet 与 Claude 3.5 Haiku](../lab-reports/anthropic/2024-10-22-computer-use-models.md) · [`MK-20261123-LR-017`](by-type.md#lr-017) |
+| 2024-10-22 | I | [Developing a computer use model —— 开发 computer use 模型](../lab-reports/anthropic/2024-10-22-developing-computer-use.md) · [`MK-20261123-LR-018`](by-type.md#lr-018) |
+| 2024-10-08 | P | [美国大选准备情况](../lab-reports/anthropic/2024-10-08-us-elections-readiness.md) · [`MK-20261123-LR-123`](by-type.md#lr-123) |
+| 2024-05-23 | P | [Golden Gate Claude —— 把“金门大桥”特征调大之后，Claude 开始满口金门大桥](../lab-reports/anthropic/2024-05-23-golden-gate-claude.md) · [`MK-20261123-LR-008`](by-type.md#lr-008) |
+| 2024-03-13 | P | [Claude 3 Haiku：我们最快的模型 / Claude 3 Haiku: our fastest model yet](../lab-reports/anthropic/2024-03-13-claude-3-haiku.md) · [`MK-20261123-LR-122`](by-type.md#lr-122) |
 
 ## OpenAI
 
@@ -58,42 +58,42 @@
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2026-12-09 | P | [How Mazda and OpenAI are rethinking automotive design with Astra（车头改善了，整车阻力为什么反而上升？）](../lab-reports/openai/2026-12-09-mazda-openai-automotive-design-astra.md) · `MK-20261213-LR-285` |
-| 2026-11-30 | P | [People must remain in control of the future（能否给不同实验室设一道可比较的能力门槛？）](../lab-reports/openai/2026-11-30-people-must-remain-in-control-of-the-future.md) · `MK-20261213-LR-289` |
-| 2026-10-26 | P | [Working with academic communities to build scientific understanding（与学术界合作，把科学理解建立起来）](../lab-reports/openai/2026-10-26-working-with-academic-communities.md) · `MK-20261123-LR-264` |
-| 2026-10-06 | E | [Advancing computer use with Ironclad（与 Ironclad 一起推进计算机使用）](../lab-reports/openai/2026-10-06-advancing-computer-use-with-ironclad.md) · `MK-20261123-LR-261` |
-| 2026-03-06 | I | [Codex Security: now in research preview / Codex Security：现已进入研究预览](../lab-reports/openai/2026-03-06-codex-security.md) · `MK-20261123-LR-248` |
-| 2026-02-12 | E | [Introducing GPT-5.3-Codex-Spark / 发布 GPT-5.3-Codex-Spark](../lab-reports/openai/2026-02-12-gpt-5-3-codex-spark.md) · `MK-20261123-LR-243` |
-| 2026-02-05 | P | [Introducing GPT-5.3-Codex / 发布 GPT-5.3-Codex（附系统卡）](../lab-reports/openai/2026-02-05-gpt-5-3-codex.md) · `MK-20261123-LR-242` |
+| 2026-12-09 | P | [How Mazda and OpenAI are rethinking automotive design with Astra（车头改善了，整车阻力为什么反而上升？）](../lab-reports/openai/2026-12-09-mazda-openai-automotive-design-astra.md) · [`MK-20261213-LR-285`](by-type.md#lr-285) |
+| 2026-11-30 | P | [People must remain in control of the future（能否给不同实验室设一道可比较的能力门槛？）](../lab-reports/openai/2026-11-30-people-must-remain-in-control-of-the-future.md) · [`MK-20261213-LR-289`](by-type.md#lr-289) |
+| 2026-10-26 | P | [Working with academic communities to build scientific understanding（与学术界合作，把科学理解建立起来）](../lab-reports/openai/2026-10-26-working-with-academic-communities.md) · [`MK-20261123-LR-264`](by-type.md#lr-264) |
+| 2026-10-06 | E | [Advancing computer use with Ironclad（与 Ironclad 一起推进计算机使用）](../lab-reports/openai/2026-10-06-advancing-computer-use-with-ironclad.md) · [`MK-20261123-LR-261`](by-type.md#lr-261) |
+| 2026-03-06 | I | [Codex Security: now in research preview / Codex Security：现已进入研究预览](../lab-reports/openai/2026-03-06-codex-security.md) · [`MK-20261123-LR-248`](by-type.md#lr-248) |
+| 2026-02-12 | E | [Introducing GPT-5.3-Codex-Spark / 发布 GPT-5.3-Codex-Spark](../lab-reports/openai/2026-02-12-gpt-5-3-codex-spark.md) · [`MK-20261123-LR-243`](by-type.md#lr-243) |
+| 2026-02-05 | P | [Introducing GPT-5.3-Codex / 发布 GPT-5.3-Codex（附系统卡）](../lab-reports/openai/2026-02-05-gpt-5-3-codex.md) · [`MK-20261123-LR-242`](by-type.md#lr-242) |
 
 ### OpenAI 2025
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2025-11-13 | P | [Introducing GPT-5.1 for developers / 更快、更省和更准，是同一次比较吗？](../lab-reports/openai/2025-11-13-gpt-5-1-for-developers.md) · `MK-20261213-LR-292` |
-| 2025-11-12 | P | [GPT-5.1: A smarter, more conversational ChatGPT / GPT-5.1：更聪明、更会聊天的 ChatGPT](../lab-reports/openai/2025-11-12-gpt-5-1.md) · `MK-20261123-LR-238` |
-| 2025-10 | I | [Introducing Aardvark: OpenAI's agentic security researcher / 推出 Aardvark：OpenAI 的智能体安全研究员](../lab-reports/openai/2025-10-aardvark.md) · `MK-20261123-LR-237` |
-| 2025-09-30 | P | [Sora 2 is here / Sora 2 来了](../lab-reports/openai/2025-09-30-sora-2-is-here.md) · `MK-20261123-LR-235` |
-| 2025-07-17 | E | [Introducing ChatGPT agent / ChatGPT agent 发布：ChatGPT 里的通用智能体](../lab-reports/openai/2025-07-17-chatgpt-agent.md) · `MK-20261123-LR-227` |
-| 2025-06-26 | P | [Deep research in the API, webhooks, and web search with o3 / API 中的深度研究、webhooks 与 o3 联网搜索](../lab-reports/openai/2025-06-26-deep-research-api.md) · `MK-20261123-LR-226` |
-| 2025-04-23 | P | [Introducing our latest image generation model in the API / 在 API 中推出我们最新的图像生成模型（gpt-image-1）](../lab-reports/openai/2025-04-23-gpt-image-1.md) · `MK-20261123-LR-224` |
-| 2025-03-25 | P | [Introducing 4o Image Generation / 发布 4o 图像生成](../lab-reports/openai/2025-03-25-4o-image-generation.md) · `MK-20261123-LR-219` |
-| 2025-02-27 | P | [Introducing GPT-4.5 / 发布 GPT-4.5](../lab-reports/openai/2025-02-27-gpt-4-5.md) · `MK-20261123-LR-216` |
-| 2025-02-02 | E | [Introducing deep research / 发布深度研究（Deep Research）](../lab-reports/openai/2025-02-02-deep-research.md) · `MK-20261123-LR-213` |
-| 2025-01-31 | P | [OpenAI o3-mini：同名模型的 39% 和 61%，在比较什么？](../lab-reports/openai/2025-01-31-openai-o3-mini.md) · `MK-20261213-LR-281` |
-| 2025-01-23 | P | [Introducing Operator / 浏览器代理的 87%，离真正办完一件事有多远？](../lab-reports/openai/2025-01-23-operator.md) · `MK-20261213-LR-291` |
+| 2025-11-13 | P | [Introducing GPT-5.1 for developers / 更快、更省和更准，是同一次比较吗？](../lab-reports/openai/2025-11-13-gpt-5-1-for-developers.md) · [`MK-20261213-LR-292`](by-type.md#lr-292) |
+| 2025-11-12 | P | [GPT-5.1: A smarter, more conversational ChatGPT / GPT-5.1：更聪明、更会聊天的 ChatGPT](../lab-reports/openai/2025-11-12-gpt-5-1.md) · [`MK-20261123-LR-238`](by-type.md#lr-238) |
+| 2025-10 | I | [Introducing Aardvark: OpenAI's agentic security researcher / 推出 Aardvark：OpenAI 的智能体安全研究员](../lab-reports/openai/2025-10-aardvark.md) · [`MK-20261123-LR-237`](by-type.md#lr-237) |
+| 2025-09-30 | P | [Sora 2 is here / Sora 2 来了](../lab-reports/openai/2025-09-30-sora-2-is-here.md) · [`MK-20261123-LR-235`](by-type.md#lr-235) |
+| 2025-07-17 | E | [Introducing ChatGPT agent / ChatGPT agent 发布：ChatGPT 里的通用智能体](../lab-reports/openai/2025-07-17-chatgpt-agent.md) · [`MK-20261123-LR-227`](by-type.md#lr-227) |
+| 2025-06-26 | P | [Deep research in the API, webhooks, and web search with o3 / API 中的深度研究、webhooks 与 o3 联网搜索](../lab-reports/openai/2025-06-26-deep-research-api.md) · [`MK-20261123-LR-226`](by-type.md#lr-226) |
+| 2025-04-23 | P | [Introducing our latest image generation model in the API / 在 API 中推出我们最新的图像生成模型（gpt-image-1）](../lab-reports/openai/2025-04-23-gpt-image-1.md) · [`MK-20261123-LR-224`](by-type.md#lr-224) |
+| 2025-03-25 | P | [Introducing 4o Image Generation / 发布 4o 图像生成](../lab-reports/openai/2025-03-25-4o-image-generation.md) · [`MK-20261123-LR-219`](by-type.md#lr-219) |
+| 2025-02-27 | P | [Introducing GPT-4.5 / 发布 GPT-4.5](../lab-reports/openai/2025-02-27-gpt-4-5.md) · [`MK-20261123-LR-216`](by-type.md#lr-216) |
+| 2025-02-02 | E | [Introducing deep research / 发布深度研究（Deep Research）](../lab-reports/openai/2025-02-02-deep-research.md) · [`MK-20261123-LR-213`](by-type.md#lr-213) |
+| 2025-01-31 | P | [OpenAI o3-mini：同名模型的 39% 和 61%，在比较什么？](../lab-reports/openai/2025-01-31-openai-o3-mini.md) · [`MK-20261213-LR-281`](by-type.md#lr-281) |
+| 2025-01-23 | P | [Introducing Operator / 浏览器代理的 87%，离真正办完一件事有多远？](../lab-reports/openai/2025-01-23-operator.md) · [`MK-20261213-LR-291`](by-type.md#lr-291) |
 
 ### OpenAI 2024
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2024-10-01 | P | [Introducing vision to the fine-tuning API / 视觉微调：一张截图能改变多少任务结果？](../lab-reports/openai/2024-10-01-vision-fine-tuning.md) · `MK-20261213-LR-280` |
-| 2024-10-01 | P | [Introducing the Realtime API / “能打断”的语音助手到底改变了什么？](../lab-reports/openai/2024-10-01-realtime-api.md) · `MK-20261213-LR-288` |
-| 2024-09-12 | P | [OpenAI o1-mini：小模型的专门化，换来了什么？](../lab-reports/openai/2024-09-12-openai-o1-mini.md) · `MK-20261213-LR-279` |
-| 2024-08-20 | P | [Fine-tuning now available for GPT-4o / 微调能改善软件交付吗？](../lab-reports/openai/2024-08-20-gpt-4o-fine-tuning.md) · `MK-20261213-LR-287` |
-| 2024-07-18 | P | [GPT-4o mini：价目表和基准表之间差了一项什么证据？](../lab-reports/openai/2024-07-18-gpt-4o-mini.md) · `MK-20261213-LR-286` |
-| 2024-05-13 | E | [Hello GPT-4o / 你好，GPT-4o](../lab-reports/openai/2024-05-13-gpt-4o.md) · `MK-20261123-LR-203` |
-| 2024-03-29 | E | [Navigating the challenges and opportunities of synthetic voices（Voice Engine preview）/ 驾驭合成语音的挑战与机遇（Voice Engine 预览）](../lab-reports/openai/2024-03-29-voice-engine.md) · `MK-20261123-LR-201` |
+| 2024-10-01 | P | [Introducing vision to the fine-tuning API / 视觉微调：一张截图能改变多少任务结果？](../lab-reports/openai/2024-10-01-vision-fine-tuning.md) · [`MK-20261213-LR-280`](by-type.md#lr-280) |
+| 2024-10-01 | P | [Introducing the Realtime API / “能打断”的语音助手到底改变了什么？](../lab-reports/openai/2024-10-01-realtime-api.md) · [`MK-20261213-LR-288`](by-type.md#lr-288) |
+| 2024-09-12 | P | [OpenAI o1-mini：小模型的专门化，换来了什么？](../lab-reports/openai/2024-09-12-openai-o1-mini.md) · [`MK-20261213-LR-279`](by-type.md#lr-279) |
+| 2024-08-20 | P | [Fine-tuning now available for GPT-4o / 微调能改善软件交付吗？](../lab-reports/openai/2024-08-20-gpt-4o-fine-tuning.md) · [`MK-20261213-LR-287`](by-type.md#lr-287) |
+| 2024-07-18 | P | [GPT-4o mini：价目表和基准表之间差了一项什么证据？](../lab-reports/openai/2024-07-18-gpt-4o-mini.md) · [`MK-20261213-LR-286`](by-type.md#lr-286) |
+| 2024-05-13 | E | [Hello GPT-4o / 你好，GPT-4o](../lab-reports/openai/2024-05-13-gpt-4o.md) · [`MK-20261123-LR-203`](by-type.md#lr-203) |
+| 2024-03-29 | E | [Navigating the challenges and opportunities of synthetic voices（Voice Engine preview）/ 驾驭合成语音的挑战与机遇（Voice Engine 预览）](../lab-reports/openai/2024-03-29-voice-engine.md) · [`MK-20261123-LR-201`](by-type.md#lr-201) |
 
 ## Google
 
@@ -103,41 +103,41 @@
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2026-12-01 | P | [引文存在、原文支持、数字抄对，是三次不同的核查](../lab-reports/google/2026-12-01-antigravity-curation-citation.md) · `MK-20261213-LR-552` |
-| 2026-09-01 | E | [主动复看视频：省去的帧里，会不会正好藏着答案？](../lab-reports/google/2026-09-01-introducing-agentic-video-in-gemini.md) · `MK-20261213-LR-545` |
+| 2026-12-01 | P | [引文存在、原文支持、数字抄对，是三次不同的核查](../lab-reports/google/2026-12-01-antigravity-curation-citation.md) · [`MK-20261213-LR-552`](by-type.md#lr-552) |
+| 2026-09-01 | E | [主动复看视频：省去的帧里，会不会正好藏着答案？](../lab-reports/google/2026-09-01-introducing-agentic-video-in-gemini.md) · [`MK-20261213-LR-545`](by-type.md#lr-545) |
 
 ### Google 2025
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2025-11-20 | P | [Google Antigravity：代理完成任务后，人究竟需要审什么？](../lab-reports/google/2025-11-20-antigravity-task-review.md) · `MK-20261213-LR-535` |
-| 2025-11-20 | E | [Nano Banana Pro：十四张输入、十四个物体和五个人分别是什么限制？](../lab-reports/google/2025-11-20-nano-banana-reference-consistency.md) · `MK-20261213-LR-536` |
-| 2025-10-15 | P | [Veo 3.1 与 Flow：参考图、首尾帧和续写约束的不是同一件事](../lab-reports/google/2025-10-15-veo-31-flow-control.md) · `MK-20261213-LR-530` |
-| 2025-08-05 | E | [Genie 3：能连续生成几分钟，不等于记住了几分钟](../lab-reports/google/2025-08-05-genie-3-state-consistency.md) · `MK-20261213-LR-512` |
-| 2025-06-24 | E | [Gemini Robotics On-Device：本地运行、任务泛化与跨平台迁移是三种证据](../lab-reports/google/2025-06-24-gemini-robotics-on-device.md) · `MK-20261213-LR-508` |
-| 2025-05-20 | P | [Fuel your creativity with new generative media models and tools / 声音生成、镜头控制和素材管理，谁在解决哪一层问题？](../lab-reports/google/2025-05-20-generative-media-models-io-2025.md) · `MK-20261213-LR-487` |
-| 2025-05-20 | P | [SynthID Detector — a new portal to help identify AI-generated content / 内容来源的证据，能不能直接证明内容真假？](../lab-reports/google/2025-05-20-synthid-detector-portal.md) · `MK-20261213-LR-488` |
-| 2025-05-06 | P | [Build rich, interactive web apps with an updated Gemini 2.5 Pro / 网页偏好提高 147 Elo，能推出更可靠的程序吗？](../lab-reports/google/2025-05-06-gemini-25-pro-preview-io-edition.md) · `MK-20261213-LR-483` |
-| 2025-04-24 | P | [Music AI Sandbox, now with new features and broader access / 生成一段新音乐和接好下一小节是两种任务](../lab-reports/google/2025-04-24-music-ai-sandbox-new-features.md) · `MK-20261213-LR-481` |
-| 2025-04-17 | P | [Start building with Gemini 2.5 Flash / 推理预算是上限，不是每道题的固定开销](../lab-reports/google/2025-04-17-start-building-with-gemini-25-flash.md) · `MK-20261213-LR-480` |
-| 2025-03-25 | P | [Gemini 2.5: Our newest Gemini model with thinking / 发布 Gemini 2.5：会“思考”的最新 Gemini 模型](../lab-reports/google/2025-03-25-gemini-2-5-pro-experimental.md) · `MK-20261123-LR-463` |
-| 2025-03-13 | P | [Gemini app updates: Deep Research, connected apps, personalization / Gemini 应用更新：Deep Research、互联应用、个性化](../lab-reports/google/2025-03-13-gemini-app-updates.md) · `MK-20261123-LR-458` |
-| 2025-03-12 | P | [Experiment with Gemini 2.0 Flash native image generation / 试用 Gemini 2.0 Flash 原生图像生成](../lab-reports/google/2025-03-12-gemini-2-0-flash-native-image-generation.md) · `MK-20261123-LR-457` |
-| 2025-02-05 | P | [Gemini 2.0 model updates: 2.0 Flash GA, Flash-Lite preview, Pro Experimental / Gemini 2.0 模型更新：2.0 Flash 正式发布、Flash-Lite 预览、Pro 实验版](../lab-reports/google/2025-02-05-gemini-2-0-model-updates.md) · `MK-20261123-LR-446` |
-| 2025-01-21 | P | [Gemini 2.0 Flash Thinking Experimental 01-21 / 推理实验模型 01-21 更新版](../lab-reports/google/2025-01-21-gemini-2-0-flash-thinking-experimental-01-21.md) · `MK-20261123-LR-442` |
+| 2025-11-20 | P | [Google Antigravity：代理完成任务后，人究竟需要审什么？](../lab-reports/google/2025-11-20-antigravity-task-review.md) · [`MK-20261213-LR-535`](by-type.md#lr-535) |
+| 2025-11-20 | E | [Nano Banana Pro：十四张输入、十四个物体和五个人分别是什么限制？](../lab-reports/google/2025-11-20-nano-banana-reference-consistency.md) · [`MK-20261213-LR-536`](by-type.md#lr-536) |
+| 2025-10-15 | P | [Veo 3.1 与 Flow：参考图、首尾帧和续写约束的不是同一件事](../lab-reports/google/2025-10-15-veo-31-flow-control.md) · [`MK-20261213-LR-530`](by-type.md#lr-530) |
+| 2025-08-05 | E | [Genie 3：能连续生成几分钟，不等于记住了几分钟](../lab-reports/google/2025-08-05-genie-3-state-consistency.md) · [`MK-20261213-LR-512`](by-type.md#lr-512) |
+| 2025-06-24 | E | [Gemini Robotics On-Device：本地运行、任务泛化与跨平台迁移是三种证据](../lab-reports/google/2025-06-24-gemini-robotics-on-device.md) · [`MK-20261213-LR-508`](by-type.md#lr-508) |
+| 2025-05-20 | P | [Fuel your creativity with new generative media models and tools / 声音生成、镜头控制和素材管理，谁在解决哪一层问题？](../lab-reports/google/2025-05-20-generative-media-models-io-2025.md) · [`MK-20261213-LR-487`](by-type.md#lr-487) |
+| 2025-05-20 | P | [SynthID Detector — a new portal to help identify AI-generated content / 内容来源的证据，能不能直接证明内容真假？](../lab-reports/google/2025-05-20-synthid-detector-portal.md) · [`MK-20261213-LR-488`](by-type.md#lr-488) |
+| 2025-05-06 | P | [Build rich, interactive web apps with an updated Gemini 2.5 Pro / 网页偏好提高 147 Elo，能推出更可靠的程序吗？](../lab-reports/google/2025-05-06-gemini-25-pro-preview-io-edition.md) · [`MK-20261213-LR-483`](by-type.md#lr-483) |
+| 2025-04-24 | P | [Music AI Sandbox, now with new features and broader access / 生成一段新音乐和接好下一小节是两种任务](../lab-reports/google/2025-04-24-music-ai-sandbox-new-features.md) · [`MK-20261213-LR-481`](by-type.md#lr-481) |
+| 2025-04-17 | P | [Start building with Gemini 2.5 Flash / 推理预算是上限，不是每道题的固定开销](../lab-reports/google/2025-04-17-start-building-with-gemini-25-flash.md) · [`MK-20261213-LR-480`](by-type.md#lr-480) |
+| 2025-03-25 | P | [Gemini 2.5: Our newest Gemini model with thinking / 发布 Gemini 2.5：会“思考”的最新 Gemini 模型](../lab-reports/google/2025-03-25-gemini-2-5-pro-experimental.md) · [`MK-20261123-LR-463`](by-type.md#lr-463) |
+| 2025-03-13 | P | [Gemini app updates: Deep Research, connected apps, personalization / Gemini 应用更新：Deep Research、互联应用、个性化](../lab-reports/google/2025-03-13-gemini-app-updates.md) · [`MK-20261123-LR-458`](by-type.md#lr-458) |
+| 2025-03-12 | P | [Experiment with Gemini 2.0 Flash native image generation / 试用 Gemini 2.0 Flash 原生图像生成](../lab-reports/google/2025-03-12-gemini-2-0-flash-native-image-generation.md) · [`MK-20261123-LR-457`](by-type.md#lr-457) |
+| 2025-02-05 | P | [Gemini 2.0 model updates: 2.0 Flash GA, Flash-Lite preview, Pro Experimental / Gemini 2.0 模型更新：2.0 Flash 正式发布、Flash-Lite 预览、Pro 实验版](../lab-reports/google/2025-02-05-gemini-2-0-model-updates.md) · [`MK-20261123-LR-446`](by-type.md#lr-446) |
+| 2025-01-21 | P | [Gemini 2.0 Flash Thinking Experimental 01-21 / 推理实验模型 01-21 更新版](../lab-reports/google/2025-01-21-gemini-2-0-flash-thinking-experimental-01-21.md) · [`MK-20261123-LR-442`](by-type.md#lr-442) |
 
 ### Google 2024
 
 | 日期 / Date | 类型 | 原档 / Report · ID |
 |---|---|---|
-| 2024-12-19 | P | [Gemini 2.0 Flash Thinking Experimental / 显式展示推理过程的实验模型](../lab-reports/google/2024-12-19-gemini-2-0-flash-thinking-experimental.md) · `MK-20261123-LR-440` |
-| 2024-12-11 | P | [Introducing Gemini 2.0: our new AI model for the agentic era / 发布 Gemini 2.0：面向智能体时代的新 AI 模型](../lab-reports/google/2024-12-11-gemini-2-0.md) · `MK-20261123-LR-436` |
-| 2024-12-11 | P | [Deep Research / Gemini Advanced 的首个 agentic 研究功能](../lab-reports/google/2024-12-11-deep-research.md) · `MK-20261123-LR-437` |
-| 2024-12-04 | E | [Genie 2: A large-scale foundation world model / Genie 2：大规模基础世界模型](../lab-reports/google/2024-12-04-genie-2.md) · `MK-20261123-LR-433` |
-| 2024-11-11 | P | [AlphaFold 3 model code and weights released for academic use / AlphaFold 3 模型代码与权重向学术界开放](../lab-reports/google/2024-11-11-alphafold-3-code-release.md) · `MK-20261123-LR-430` |
-| 2024-09-11 | P | [NotebookLM Audio Overviews：把上传资料变成两个人主持的音频讨论](../lab-reports/google/2024-09-11-notebooklm-audio-overviews.md) · `MK-20261123-LR-424` |
-| 2024-05-14 | P | [Project Astra: progress towards a universal AI assistant / Project Astra：迈向通用 AI 助手](../lab-reports/google/2024-05-14-project-astra.md) · `MK-20261123-LR-409` |
-| 2024-05-14 | P | [Veo: our most capable video generation model / Veo：最强的视频生成模型](../lab-reports/google/2024-05-14-veo.md) · `MK-20261123-LR-410` |
-| 2024-04-09 | P | [Gemini 1.5 Pro Now Available in 180+ Countries; with Native Audio Understanding, System Instructions, JSON Mode and more / Gemini 1.5 Pro 在 180 多个国家开放公开预览：原生音频理解、系统指令、JSON 模式等新功能](../lab-reports/google/2024-04-09-gemini-1-5-pro-public-preview.md) · `MK-20261123-LR-404` |
+| 2024-12-19 | P | [Gemini 2.0 Flash Thinking Experimental / 显式展示推理过程的实验模型](../lab-reports/google/2024-12-19-gemini-2-0-flash-thinking-experimental.md) · [`MK-20261123-LR-440`](by-type.md#lr-440) |
+| 2024-12-11 | P | [Introducing Gemini 2.0: our new AI model for the agentic era / 发布 Gemini 2.0：面向智能体时代的新 AI 模型](../lab-reports/google/2024-12-11-gemini-2-0.md) · [`MK-20261123-LR-436`](by-type.md#lr-436) |
+| 2024-12-11 | P | [Deep Research / Gemini Advanced 的首个 agentic 研究功能](../lab-reports/google/2024-12-11-deep-research.md) · [`MK-20261123-LR-437`](by-type.md#lr-437) |
+| 2024-12-04 | E | [Genie 2: A large-scale foundation world model / Genie 2：大规模基础世界模型](../lab-reports/google/2024-12-04-genie-2.md) · [`MK-20261123-LR-433`](by-type.md#lr-433) |
+| 2024-11-11 | P | [AlphaFold 3 model code and weights released for academic use / AlphaFold 3 模型代码与权重向学术界开放](../lab-reports/google/2024-11-11-alphafold-3-code-release.md) · [`MK-20261123-LR-430`](by-type.md#lr-430) |
+| 2024-09-11 | P | [NotebookLM Audio Overviews：把上传资料变成两个人主持的音频讨论](../lab-reports/google/2024-09-11-notebooklm-audio-overviews.md) · [`MK-20261123-LR-424`](by-type.md#lr-424) |
+| 2024-05-14 | P | [Project Astra: progress towards a universal AI assistant / Project Astra：迈向通用 AI 助手](../lab-reports/google/2024-05-14-project-astra.md) · [`MK-20261123-LR-409`](by-type.md#lr-409) |
+| 2024-05-14 | P | [Veo: our most capable video generation model / Veo：最强的视频生成模型](../lab-reports/google/2024-05-14-veo.md) · [`MK-20261123-LR-410`](by-type.md#lr-410) |
+| 2024-04-09 | P | [Gemini 1.5 Pro Now Available in 180+ Countries; with Native Audio Understanding, System Instructions, JSON Mode and more / Gemini 1.5 Pro 在 180 多个国家开放公开预览：原生音频理解、系统指令、JSON 模式等新功能](../lab-reports/google/2024-04-09-gemini-1-5-pro-public-preview.md) · [`MK-20261123-LR-404`](by-type.md#lr-404) |
 
 [返回功能目录 / Quick Jump](../quick-jump.md)

@@ -1,10 +1,12 @@
 # 功能目录 | Quick Jump
 
-[LoogSeek 首页 / Home](../README.md) · [档案范围 / Archive](README.md) · [研究价值总表 / Full index](tracking/research-value-index.md)
+[LoogSeek 首页 / Home](../README.md) · [全库目录 / Catalog](../catalog/README.md) · [公司档案 / Archive](README.md) · [研究价值总表 / Full index](tracking/research-value-index.md)
 
-[选级别 / Priorities](#levels) · [找公司与年份 / Labs](#labs) · [专题对读 / Trails](#trails) · [查证据 / Verify](#verify)
+[选级别 / Priorities](#levels) · [公司与年份 / Labs](#labs) · [选类型 / Types](#types) · [专题对读 / Trails](#trails) · [查证据 / Verify](#verify)
 
-**已有篇名或 ID？** 优先用[检索入口](../reader/README.md)组合公司、级别与类型。没有下载检索页也可以： 到[总表](tracking/research-value-index.md)用 `Ctrl+F` 查英文原题、中文关键词或 `LR-558` 这样的编号。只想读研究与技术评测，从 [A 级](by-priority/a-deep-read.md) 开始。
+**找一篇。** 在[逐项索引](by-priority/by-type.md)用 `Ctrl+F` 查篇名或编号。比如 [LR-489](by-priority/by-type.md#lr-489)：点标题读 Gemma 3n，点批号核对返工验收。要跨公司、跨原理组合筛选，可用[阅读器](../reader/README.md)。
+
+**找一组。** 例如 Google 2025：[当年全部](lab-reports/google/README.md#2025) → [其中 A 级](by-priority/a-deep-read.md#google-2025) → [其中工程与模型](by-priority/by-type.md#e-a-google-2025)。年份取自公司目录，不从编号猜日期。
 
 ## 按阅读任务选级别 | Reading priorities
 
@@ -48,6 +50,22 @@
 | [DeepSeek](lab-reports/deepseek/README.md) | [3](lab-reports/deepseek/README.md#2026) | [7](lab-reports/deepseek/README.md#2025) | [5](lab-reports/deepseek/README.md#2024) |
 | [Kimi / Moonshot AI](lab-reports/kimi/README.md) | [6](lab-reports/kimi/README.md#2026) | [8](lab-reports/kimi/README.md#2025) | [1](lab-reports/kimi/README.md#2024) |
 
+<a name="types"></a>
+
+## 按主类型找材料 | Browse by type
+
+点类型看各公司的年份分布，点数字直接看该级档案。每项附原档、已核入口类别和返工验收批次。
+
+| 主类型 / Type | A 精读 | B 查阅 | C 速览 | X 受限 | 合计 |
+|---|---:|---:|---:|---:|
+| [R · 研究与评测](by-priority/by-type.md#type-r) | [185](by-priority/by-type.md#type-r-a) | — | — | [39](by-priority/by-type.md#type-r-x) | 224 |
+| [E · 工程与模型](by-priority/by-type.md#type-e) | [31](by-priority/by-type.md#type-e-a) | [53](by-priority/by-type.md#type-e-b) | [13](by-priority/by-type.md#type-e-c) | — | 97 |
+| [G · 治理与披露](by-priority/by-type.md#type-g) | — | [34](by-priority/by-type.md#type-g-b) | — | — | 34 |
+| [I · 指南与观点](by-priority/by-type.md#type-i) | — | [15](by-priority/by-type.md#type-i-b) | [8](by-priority/by-type.md#type-i-c) | — | 23 |
+| [P · 产品与演示](by-priority/by-type.md#type-p) | — | — | [46](by-priority/by-type.md#type-p-c) | — | 46 |
+
+同是研究与评测，X 只查书目与治理边界；要找技术证据，请先看 A。
+
 <!-- priority-navigation:end -->
 
 <a name="trails"></a>
@@ -73,8 +91,9 @@
 
 | 我要做什么 / Task | 去哪里 / Entry |
 |---|---|
+| 查单篇的主入口与验收批次 | [逐项索引 / Types and verification](by-priority/by-type.md)查标题或完整 ID，点批号看原验收记录；[研究价值总表](tracking/research-value-index.md)另列查阅理由。 |
 | 判断某条结论能不能引用 | 回到对应原档核对来源、版本和证据边界；[精读质量与验收批次 / Review batches](tracking/reading-quality-review.md)只说明验收范围。 |
 | 追查归并、排除或原件不足 | [来源核查台账 / Coverage ledger](tracking/README.md) · [早期整理结案 / Earlier closeout](tracking/2026-12-13-lab-tracking-closeout.md) |
 | 补一篇精读或复核现有稿 | [精读方法 / Method](methodology/2026-11-23-close-reading-tool.md) · [并行精读流程 / Workflow](methodology/paper-reading-workflow.md) · [维护约定 / Archive guide](CONTRIBUTING.md) |
 
-**索引维护 / Index maintenance**：级别和主类型以[研究价值总表](tracking/research-value-index.md)为准，日期以各公司目录为准。更新后，从仓库根目录运行 `python tech-blog-archive/by-priority/build.py` 检查；加 `--write` 重建上述统计区和四个分级清单。请勿直接编辑派生清单。
+**索引维护 / Index maintenance**：级别、主类型和入口类别取自[研究价值总表](tracking/research-value-index.md)，日期取自公司目录，验收取自[复核批次](tracking/reading-quality-review.md)。在仓库根目录运行 `python tech-blog-archive/by-priority/build.py` 检查；加 `--write` 重建本页统计、四个分级清单和逐项索引。请勿直接编辑派生清单。
